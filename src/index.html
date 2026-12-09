@@ -1383,7 +1383,7 @@ const LOGO_PRESETS=[
     L.items=[newItem({text:'L',font:'fruktur',size:420,x:410,y:480}),newItem({text:'&',font:'maguntia',size:380,x:515,y:520,color:'#b08a2e'}),newItem({text:'J',font:'fruktur',size:420,x:610,y:490})]; return L; }},
 ];
 let LG; try{ const s=localStorage.getItem('frakturart-logo'); LG=s?JSON.parse(s):null; }catch(e){}
-if(!LG){ LG=LOGO_PRESETS[0].make(); fitLogo(LG); autoWeave(LG); }
+if(!LG||!Array.isArray(LG.items)){ try{ LG=LOGO_PRESETS[0].make(); fitLogo(LG); autoWeave(LG); }catch(e){ console.error('logo init',e); LG=logoDefault(); } }
 let lsel=0, lmode='move', lzoom=.6, lgDrag=null; const lhist={stack:[],i:-1};
 function lcommit(){ const s=JSON.stringify(LG); if(lhist.stack[lhist.i]===s) return; lhist.stack=lhist.stack.slice(0,lhist.i+1); lhist.stack.push(s); if(lhist.stack.length>80) lhist.stack.shift(); lhist.i=lhist.stack.length-1; try{localStorage.setItem('frakturart-logo',s);}catch(e){} }
 function badgeSVG(L){
@@ -1586,7 +1586,8 @@ function drawAbc(id){
 function init(){
   buildPanels();
   let restored=null; try{ restored=localStorage.getItem('frakturart-v1'); }catch(e){}
-  S = restored ? fixState(JSON.parse(restored)) : fixState(starter());
+  try{ S = restored ? fixState(JSON.parse(restored)) : fixState(starter()); renderNow(); }
+  catch(e){ console.error('Saved page could not be restored',e); S=fixState(starter()); setTimeout(()=>toast('Your last saved page could not be restored, so a fresh page was started.'),800); }
   commit();
   const panel=$('#panel');
   panel.addEventListener('input',e=>onCtl(e,false));
@@ -1643,7 +1644,9 @@ function init(){
     if(['[',']'].includes(e.key) && mode==='pen'){ S.pen.width=Math.max(1,Math.min(120,S.pen.width+(e.key===']'?1:-1))); refreshPanel(); }
   });
   $('#stage').addEventListener('wheel',e=>{ if(e.ctrlKey||e.metaKey){ e.preventDefault(); zoom=Math.max(.05,Math.min(6,zoom*(e.deltaY<0?1.1:1/1.1))); renderNow(); } },{passive:false});
-  buildPractice(); buildRefs(); buildLogoPanel();
+  for(const [name,fn] of [['Practice sheets',buildPractice],['References',buildRefs],['Logo',buildLogoPanel]]){
+    try{ fn(); }catch(e){ console.error(name,e); if(name==='Logo'){ try{ localStorage.removeItem('frakturart-logo'); }catch(_){} } reportError(`${name} could not load: ${e.message}`); }
+  }
   refreshAll(); requestAnimationFrame(fit);
   window.addEventListener('resize',()=>{});
 }
@@ -1655,7 +1658,19 @@ function starter(){
   return st;
 }
 function showTab(t){ $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t)); if(t==='studio') requestAnimationFrame(fit); if(t==='logo') requestAnimationFrame(lfit); window.scrollTo(0,0); }
-init();
+function reportError(msg){
+  let box=document.getElementById('fkErr');
+  if(!box){ box=document.createElement('div'); box.id='fkErr';
+    box.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:200;max-width:min(640px,92vw);background:#fff;border:1px solid #d3c9b8;border-left:4px solid #9e1b1b;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.18);padding:14px 16px;font:14px/1.45 system-ui,sans-serif;color:#1d1a16';
+    box.innerHTML='<b>Frakturart hit a problem.</b><div id="fkErrMsg" style="margin:6px 0 10px;font:12px ui-monospace,monospace;color:#5d5448;white-space:pre-wrap;max-height:120px;overflow:auto"></div><button id="fkReset" style="border:0;background:#9e1b1b;color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer">Reset saved data &amp; reload</button> <button id="fkClose" style="border:1px solid #d3c9b8;background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer">Close</button><div style="font-size:12px;color:#8d8273;margin-top:8px">Resetting clears the page, practice-sheet and logo settings stored in this browser. Save your project first if you can.</div>';
+    document.body.appendChild(box);
+    box.querySelector('#fkReset').onclick=()=>{ try{ ['frakturart-v1','frakturart-ps','frakturart-logo'].forEach(k=>localStorage.removeItem(k)); }catch(e){} location.reload(); };
+    box.querySelector('#fkClose').onclick=()=>box.remove(); }
+  const m=box.querySelector('#fkErrMsg'); if(!m.textContent.includes(msg)) m.textContent+=(m.textContent?'\n':'')+msg;
+}
+window.addEventListener('error',ev=>reportError((ev.message||'Unknown error')+(ev.lineno?` (line ${ev.lineno})`:'')));
+window.addEventListener('unhandledrejection',ev=>{ const r=ev.reason; if(r&&r.code) return; reportError('Unhandled: '+((r&&r.message)||r)); });
+try{ init(); }catch(e){ console.error(e); reportError(`Start-up failed: ${e.message}`); }
 </script>
 </body>
 </html>
