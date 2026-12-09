@@ -462,11 +462,11 @@ function newBlock(o={}){
 }
 function defaultState(){
   return {
-    page:{preset:'a4p', w:794, h:1123, mm:[210,297], bg:{style:'parchment', ...BG.parchment, seed:7}},
+    page:{preset:'a4p', w:794, h:1123, mm:[210,297], bg:{style:'plain', color:'#ffffff', amount:0, grain:0, vignette:0, seed:7}},
     ink:{rough:.25, bleed:.15, texture:.2, seed:3, onText:true, onPen:true},
     frame:{style:'none', color:'#9e1b1b', inset:40, weight:3, corners:'none'},
     ruling:{on:false, spacing:30, color:'#9e1b1b', opacity:.25, margin:70},
-    blocks:[newBlock()],
+    blocks:[],
     strokes:[],
     pen:{type:'broad', width:14, angle:40, color:'#16130f', opacity:1, pressure:.25, rough:.15, smooth:.5, taper:.5, rope:0, post:1, snap:true},
     guides:{show:false, exportOn:false, xh:5, asc:3, desc:3, gap:2, top:80, slant:0, ladder:true, angleMark:false, color:'#3d6fb3'}
@@ -1623,7 +1623,7 @@ function init(){
   $('#pSave').onclick=()=>download(new Blob([ser(S)],{type:'application/json'}),`frakturart-project-${stamp()}.json`);
   $('#pLoad').onclick=()=>$('#fileIn').click();
   $('#fileIn').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ S=fixState(JSON.parse(await f.text())); sel=0; refreshAll(); fit(); commit(); toast('Project opened'); }catch(err){ toast('That file is not a Frakturart project'); } e.target.value=''; };
-  $('#pNew').onclick=()=>{ S=defaultState(); sel=0; selStroke=-1; refreshAll(); fit(); commit(); toast('New page. Undo brings your work back.'); };
+  $('#pNew').onclick=()=>{ S=defaultState(); sel=0; selStroke=-1; refreshAll(); fit(); commit(); toast('New blank sheet. Undo brings your work back.'); };
   // tabs
   $$('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
   document.addEventListener('click',e=>{
@@ -1651,13 +1651,7 @@ function init(){
   refreshAll(); requestAnimationFrame(fit);
   window.addEventListener('resize',()=>{});
 }
-function starter(){
-  const st=T('a4p','parchment'); st.frame={style:'double',color:'#3a281b',inset:40,weight:2.5,corners:'lozenge'};
-  st.blocks=[newBlock({text:'Frakturart',font:'maguntia',size:120,x:60,y:150,w:674}),
-    newBlock({text:'Die Kunst der gebrochenen Schrift',font:'cook',size:34,x:60,y:330,w:674,color:'#9e1b1b'}),
-    newBlock({text:'Schreibe hier deinen eigenen Text. Wähle links Schrift, Farbe und Verzierung, oder nimm die Feder und schreibe selbst auf das Pergament.',font:'maguntia',size:30,lh:1.4,align:'justify',x:110,y:440,w:574,init:3,initStyle:'filled',initColor:'#9e1b1b'})];
-  return st;
-}
+function starter(){ return defaultState(); }
 function showTab(t){ $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t)); if(t==='studio') requestAnimationFrame(fit); if(t==='logo') requestAnimationFrame(lfit); window.scrollTo(0,0); }
 function reportError(msg){
   let box=document.getElementById('fkErr');
