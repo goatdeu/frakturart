@@ -9,15 +9,16 @@ The app is a single HTML file. It has no server, no account and no tracking, and
 ## Features
 
 ### Studio
-- **Text blocks** in 10 free blackletter fonts: Fraktur, Textura, Schwabacher-style, Rotunda-style and display faces.
+- **Text blocks** in 10 free blackletter fonts: Fraktur, Koch's bold Fraktur, Textura and display faces.
   - Size, line height, letter spacing (Sperrsatz), word spacing and justified text.
   - Rotation and curved text along an arc.
   - Ink colour, gold, gradient, outline and drop shadow.
 - **Authentic Fraktur typesetting**:
   - automatic long **ſ**;
-  - ch / ck / tz ligatures;
+  - ch / ck / tz / ſt ligatures (where the font has them), which stay joined in letter-spaced text as tradition requires;
   - `|` marks a compound boundary (`Haus|tür`), which forces a round s and stops letters joining across it.
 - **Initials (Versalien):** a coloured first letter, or a 2–6-line drop initial that can be plain, gold, framed or reversed out of a filled square.
+- **Starter designs:** a manuscript page, certificate, beer label and newspaper masthead to open and change.
 - **Backgrounds:** parchment, aged parchment, vellum, cotton paper, slate, leather, plain colour or transparent.
 - **Ink simulation:** rough edges, bleed and uneven ink texture.
 - **Frames and ornaments:** single, double, rubric and Gothic frames; lozenge, cross, square and rosette corners; manuscript ruling lines.
@@ -43,10 +44,11 @@ The app is a single HTML file. It has no server, no account and no tracking, and
 - **SVG export as real cut-out outlines.** It uses no masks or filters, so it opens cleanly in Affinity and Illustrator and works on cutters, engravers and embroidery software.
 
 ### References & history
-- Font specimens and alphabet charts.
+- Font specimens you can try with your own words, and alphabet charts.
 - A long-ſ converter (copy the result into Affinity or InDesign).
 - Nib proportion tables and a Textura stroke primer.
 - Fraktur typesetting rules, tools and materials, and a glossary.
+- The four blackletter families compared by one letter, and a chart of when each was in use.
 - A history from 12th-century Textualis to today.
 
 ---
@@ -68,12 +70,14 @@ Your work is saved automatically in the browser (localStorage). Use *Save projec
 ```
 src/index.html        the app source (HTML, CSS and JS in one file, with placeholders)
 fonts/*.woff          subset fonts (Latin + long ſ + umlauts, all ligatures kept)
+fonts/ui/*.woff2      interface fonts (Alegreya, Alegreya Sans)
 fonts/licenses/       SIL Open Font License text for each font family
 vendor/               opentype.js (MIT) and Clipper (Boost) with their licences
 build.py              inlines vendor libraries and fonts into dist/index.html
 scripts/make_fonts.sh rebuilds fonts/ from the Google Fonts sources
 dist/index.html       the built, self-contained app (commit this after building)
 index.html            forwards to dist/ (for GitHub Pages)
+nginx.conf            compression and headers for the container
 Dockerfile            nginx container for static hosting (e.g. Coolify)
 ```
 
@@ -121,7 +125,7 @@ After a minute the app is live at `https://goatdeu.github.io/frakturart/`. The r
 
 ## Licences
 
-- **Fonts:** all ten fonts are licensed under the **SIL Open Font License 1.1**. You can use them freely in your artwork, including commercially, and embed them. They may not be sold as fonts on their own. See [`fonts/licenses/`](fonts/licenses/) and [`THIRD_PARTY.md`](THIRD_PARTY.md).
+- **Fonts:** all fonts (ten blackletter faces and the interface fonts) are licensed under the **SIL Open Font License 1.1**. You can use them freely in your artwork, including commercially, and embed them. They may not be sold as fonts on their own. See [`fonts/licenses/`](fonts/licenses/) and [`THIRD_PARTY.md`](THIRD_PARTY.md).
 - **opentype.js:** MIT, © Frederik De Bleser.
 - **Clipper:** Boost Software License 1.0, © Angus Johnson.
 - **FRAKTURART's own code:** © Martin Pitsch. No open-source licence has been chosen yet. Add a `LICENSE` file if you want others to reuse the code.

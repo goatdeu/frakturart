@@ -4,162 +4,236 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Frakturart — Blackletter Studio</title>
+<meta name="description" content="Set, write and weave blackletter in the browser: Fraktur typesetting, a broad-nib pen, printable practice sheets and interlaced monograms.">
+<meta name="theme-color" content="#f8f9f8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='3' fill='%23a8201a'/%3E%3Cpath d='M11 5l5 5v12l5 5-5 5-5-5V15l-5-5z' transform='translate(3 -2.5)' fill='%23fff'/%3E%3C/svg%3E">
 <style>
+/*UIFONTS*/
+/* Stone ground, iron-gall ink, and the scribe's two working colours:
+   lapis marks what you can operate, rubric red marks initials and headings only. */
 :root{
-  --bg:#f3eee5; --panel:#fbf9f4; --line:#e3dccf; --line2:#d3c9b8;
-  --ink:#1d1a16; --ink2:#5d5448; --ink3:#8d8273;
-  --red:#9e1b1b; --gold:#a8822c; --accent:#9e1b1b;
-  --r:10px; --shadow:0 1px 2px rgba(40,30,15,.06),0 8px 28px rgba(40,30,15,.07);
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
-  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --stone:#d9dedd; --ground:#eef0ef; --panel:#f8f9f8; --sheet:#fff;
+  --line:#d3d9d8; --line2:#b3bcbc;
+  --ink:#1a1f2b; --ink2:#454d5c; --ink3:#5f6877;
+  --lapis:#23438e; --lapis-d:#1a3370; --lapis-l:#e4e9f4; --rubric:#a8201a; --guide:#7f97c9;
+  --serif:'UI-Alegreya',"Iowan Old Style",Palatino,Georgia,serif;
+  --sans:'UI-AlegreyaSans',"Gill Sans","Trebuchet MS",sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
-button,select,input,textarea{font:inherit;color:inherit}
-header{display:flex;align-items:center;gap:28px;padding:10px 22px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:20}
-.logo{font-family:'FK-maguntia',serif;font-size:34px;line-height:1;letter-spacing:.5px;color:var(--ink);white-space:nowrap}
-.logo b{color:var(--red);font-weight:normal}
-.tagline{font:italic 13px var(--serif);color:var(--ink3);margin-top:2px}
-nav{display:flex;gap:4px;margin-left:auto}
-nav button{border:0;background:none;padding:8px 14px;border-radius:999px;cursor:pointer;color:var(--ink2);font-weight:500}
-nav button:hover{background:#f0eadf}
-nav button.on{background:var(--ink);color:#f7f2e8}
+body{background:var(--ground);color:var(--ink);font:400 16px/1.45 var(--sans);font-feature-settings:"lnum","kern";-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+button,select,input,textarea{font:inherit;color:inherit;font-feature-settings:inherit}
+:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
+.gl{display:block;max-width:100%;overflow:visible}
+.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+header{display:flex;align-items:center;gap:28px;padding:0 24px;min-height:64px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:20;flex:none}
+.logo{font-family:'FK-maguntia',serif;font-size:36px;line-height:1;white-space:nowrap}
+.logo b{color:var(--rubric);font-weight:normal}
+nav{display:flex;gap:26px;margin-left:auto;align-self:stretch}
+nav button{position:relative;border:0;background:none;padding:0;cursor:pointer;color:var(--ink2);font-size:17px;font-weight:500;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ink)}
+/* the current tab is underlined with one stroke of a broad nib */
+nav button.on::after{content:"";position:absolute;left:-5px;right:-5px;bottom:11px;height:5px;background:var(--lapis);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%)}
 .tab{display:none}.tab.on{display:block}
-#tab-studio.on,#tab-logo.on{display:grid;grid-template-columns:350px 1fr;height:calc(100vh - 63px)}
-/* panel */
-#panel,#lgPanel{overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:6px 0 40px}
+#tab-studio.on,#tab-logo.on{display:grid;grid-template-columns:360px minmax(0,1fr);flex:1;min-height:0}
+/* control panel */
+#panel,#lgPanel{overflow:auto;border-right:1px solid var(--line);background:var(--panel);padding:4px 0 40px;min-height:0}
 details.sec{border-bottom:1px solid var(--line)}
-details.sec>summary{list-style:none;cursor:pointer;padding:12px 18px;font:600 11.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);display:flex;align-items:center;gap:8px}
+details.sec>summary{list-style:none;cursor:pointer;padding:12px 20px;font-size:17px;font-weight:700;display:flex;align-items:center;justify-content:space-between}
+details.sec>summary:hover{color:var(--lapis)}
+details.sec>summary:focus-visible{outline-offset:-2px}
 details.sec>summary::-webkit-details-marker{display:none}
-details.sec>summary::before{content:"";width:6px;height:6px;border-right:1.5px solid var(--ink3);border-bottom:1.5px solid var(--ink3);transform:rotate(-45deg);transition:.15s;margin-right:2px}
-details.sec[open]>summary::before{transform:rotate(45deg)}
-.secbody{padding:2px 18px 16px}
-.row{display:grid;grid-template-columns:104px 1fr 44px;align-items:center;gap:8px;margin:7px 0}
-.row.two{grid-template-columns:104px 1fr}
-.row label{color:var(--ink2);font-size:12.5px}
-.row output{font:12px ui-monospace,Menlo,monospace;color:var(--ink3);text-align:right}
-input[type=range]{width:100%;accent-color:var(--ink)}
-select,input[type=number],input[type=text],textarea{width:100%;border:1px solid var(--line2);background:#fff;border-radius:7px;padding:6px 8px}
-textarea{min-height:92px;resize:vertical;font:15px/1.4 var(--serif)}
-input[type=color]{width:34px;height:28px;border:1px solid var(--line2);border-radius:7px;padding:2px;background:#fff;cursor:pointer}
+details.sec>summary::after{content:"";width:7px;height:7px;border-right:1.6px solid var(--ink3);border-bottom:1.6px solid var(--ink3);transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+details.sec[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+.secbody{padding:0 20px 18px}
+.row{display:grid;grid-template-columns:104px minmax(0,1fr) 48px;align-items:center;gap:10px;margin:8px 0}
+.row.two{grid-template-columns:104px minmax(0,1fr)}
+.row label{color:var(--ink2);font-size:15px;line-height:1.2}
+.row output{font-size:14.5px;font-feature-settings:"lnum","tnum";color:var(--ink3);text-align:right;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:22px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line2)}
+input[type=range]::-moz-range-track{height:2px;background:var(--line2)}
+/* slider thumb: a lozenge, the diamond every Textura stem starts with */
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;margin-top:-5.5px;background:var(--lapis);transform:rotate(45deg);border:0;border-radius:1px}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;background:var(--lapis);transform:rotate(45deg);border:0;border-radius:1px}
+input[type=range]:hover::-webkit-slider-thumb{background:var(--lapis-d)}
+input[type=checkbox]{accent-color:var(--lapis);width:16px;height:16px;margin:0;flex:none}
+select,input[type=number],input[type=text],textarea{width:100%;border:1px solid var(--line2);background-color:var(--sheet);border-radius:4px;padding:6px 9px;min-height:34px}
+select{-webkit-appearance:none;appearance:none;padding-right:28px;text-overflow:ellipsis;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%235f6877' stroke-width='1.6'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+textarea{min-height:92px;resize:vertical;font:17px/1.4 var(--serif)}
+input[type=color]{width:38px;height:30px;border:1px solid var(--line2);border-radius:4px;padding:2px;background:var(--sheet);cursor:pointer}
 .colorrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.sw{width:20px;height:20px;border-radius:50%;border:1px solid rgba(0,0,0,.18);cursor:pointer;padding:0}
-.sw:hover{transform:scale(1.12)}
-.seg{display:flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
-.seg button{flex:1;border:0;background:#fff;padding:6px 4px;cursor:pointer;font-size:12.5px;color:var(--ink2)}
-.seg button+button{border-left:1px solid var(--line2)}
-.seg button.on{background:var(--ink);color:#f7f2e8}
-.chk{display:flex;align-items:center;gap:8px;margin:7px 0;color:var(--ink2);font-size:12.5px}
-.btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:500;font-size:13px;white-space:nowrap}
-.btn:hover{border-color:var(--ink3)}
-.btn.dark{background:var(--ink);border-color:var(--ink);color:#f7f2e8}
-.btn.red{background:var(--red);border-color:var(--red);color:#fff}
-.btn.sm{padding:4px 9px;font-size:12px}
-.btns{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
-.hint{font-size:12px;color:var(--ink3);line-height:1.45;margin:6px 0}
-.hint code{background:#efe8da;padding:0 4px;border-radius:4px}
-.blist{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px}
-.bitem{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 9px;cursor:pointer}
-.bitem.on{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--red)}
-.bitem .bt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:var(--serif)}
-.bitem .bf{font-size:11px;color:var(--ink3)}
-.chars{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}
-.chars button{min-width:30px;height:28px;border:1px solid var(--line2);background:#fff;border-radius:6px;cursor:pointer;font:16px 'FK-maguntia',serif}
-.sub{font:600 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin:14px 0 4px}
-/* work */
+.sw{width:22px;height:22px;border-radius:50%;border:1px solid rgba(26,31,43,.28);cursor:pointer;padding:0}
+.sw:hover{box-shadow:0 0 0 2px var(--panel),0 0 0 3px var(--ink3)}
+.seg{display:flex;border:1px solid var(--line2);border-radius:4px;overflow:hidden}
+.seg button{flex:1;border:0;background:var(--sheet);padding:6px 4px;cursor:pointer;font-size:14.5px;line-height:1.2;color:var(--ink2)}
+.seg button:hover{background:var(--lapis-l)}
+.seg button:focus-visible{outline-offset:-2px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--lapis);color:#fff}
+.chk{display:flex;align-items:center;gap:8px;margin:9px 0;color:var(--ink2);font-size:15px}
+.btn{border:1px solid var(--line2);background:var(--sheet);border-radius:4px;padding:7px 14px;cursor:pointer;font-weight:500;font-size:16px;line-height:1.25;white-space:nowrap}
+.btn:hover{border-color:var(--lapis);color:var(--lapis)}
+.btn.dark{background:var(--lapis);border-color:var(--lapis);color:#fff}
+.btn.dark:hover{background:var(--lapis-d);border-color:var(--lapis-d);color:#fff}
+.btn.sm{padding:5px 10px;font-size:15px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.hint{font-size:14.5px;color:var(--ink3);line-height:1.4;margin:8px 0}
+.hint:empty{display:none}
+code{font-family:var(--sans);font-weight:700;background:var(--lapis-l);padding:0 5px;border-radius:2px}
+.blist{display:flex;flex-direction:column;margin:4px 0 10px;border-top:1px solid var(--line)}
+.blist:has(.hint){border:0}
+.bitem{display:flex;align-items:center;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 10px;cursor:pointer;text-align:left}
+.bitem:hover{background:var(--sheet)}
+.bitem.on{background:var(--lapis-l)}
+.bitem .bt{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:19px;line-height:1.3}
+.bitem .bf{font-size:13.5px;color:var(--ink3);white-space:nowrap}
+.chars{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.chars button{min-width:31px;height:31px;border:1px solid var(--line);background:var(--sheet);border-radius:3px;cursor:pointer;font:18px/1 'FK-maguntia',serif}
+.chars button:hover{border-color:var(--lapis)}
+.sub{font-size:16px;font-weight:700;color:var(--ink);margin:18px 0 4px}
+.tpls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tpl{border:0;background:none;padding:0;cursor:pointer;text-align:left;font-size:15px;color:var(--ink2)}
+.tpl span{display:flex;height:104px;align-items:center;justify-content:center;background:var(--stone);padding:9px;margin-bottom:4px;border-radius:3px}
+.tpl svg{max-width:100%;max-height:100%;display:block;box-shadow:0 1px 4px rgba(26,31,43,.3)}
+.tpl:hover{color:var(--lapis)}.tpl:hover span{box-shadow:0 0 0 2px var(--lapis)}
+/* workspace */
 #work,#lgWork{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden}
-#toolbar,#lgToolbar{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
-.tsep{width:1px;height:24px;background:var(--line)}
-.tool{border:1px solid transparent;background:none;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--ink2);display:flex;gap:6px;align-items:center;font-weight:500}
-.tool:hover{background:#f0eadf}
-.tool.on{background:#fff;border-color:var(--ink);color:var(--ink)}
-.tool kbd{font:10px ui-monospace,monospace;color:var(--ink3);border:1px solid var(--line2);border-radius:4px;padding:0 4px}
-#zoomv{font:12px ui-monospace,monospace;color:var(--ink3);width:44px;text-align:center}
-#stage,#lgStage{flex:1;min-height:0;overflow:auto;background:
-  radial-gradient(circle at 1px 1px,#ddd5c6 1px,transparent 1.2px) 0 0/18px 18px,#ece6da;position:relative}
-#stageinner,#lgInner{padding:40px;display:flex;min-width:100%;min-height:100%;align-items:flex-start;justify-content:center;width:max-content}
-#view,#lgView{display:block;box-shadow:0 2px 6px rgba(0,0,0,.08),0 18px 50px rgba(50,35,10,.18);touch-action:none;background:
-  conic-gradient(#e8e8e8 25%,#fff 0 50%,#e8e8e8 0 75%,#fff 0) 0 0/16px 16px}
+#toolbar,#lgToolbar{display:flex;align-items:center;gap:4px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.tsep{width:1px;height:22px;background:var(--line);margin:0 6px}
+.tool{border:0;background:none;border-radius:4px;min-height:34px;padding:5px 10px;cursor:pointer;color:var(--ink2);display:flex;gap:7px;align-items:center;font-size:16px;font-weight:500}
+.tool:hover{background:var(--ground);color:var(--ink)}
+.tool.on{background:var(--lapis-l);color:var(--lapis-d)}
+.zv{font-size:15px;font-feature-settings:"lnum","tnum";color:var(--ink2);width:44px;text-align:center}
+#stage,#lgStage{flex:1;min-height:0;overflow:auto;background:var(--stone);position:relative}
+#stageinner,#lgInner{padding:40px;display:flex;min-width:100%;min-height:100%;align-items:center;justify-content:center;width:max-content}
+#view,#lgView{display:block;box-shadow:0 1px 3px rgba(26,31,43,.22),0 14px 36px rgba(26,31,43,.16);touch-action:none;background:
+  conic-gradient(#e6e8e8 25%,#fff 0 50%,#e6e8e8 0 75%,#fff 0) 0 0/16px 16px}
 svg.view.pen,svg.view.eraser,svg.view.line{cursor:crosshair}
 svg.view.select{cursor:default}
-#status,#lgStatusBar{padding:6px 14px;border-top:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--ink3);display:flex;gap:18px}
-/* pages */
-.page{max-width:1120px;margin:0 auto;padding:36px 28px 80px}
-.page h1{font:400 44px/1.1 'FK-maguntia',serif;margin:0 0 6px}
-.page h2{font:400 30px/1.15 'FK-cook',serif;margin:44px 0 10px;color:var(--ink)}
-.page h3{font:600 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);margin:26px 0 8px}
-.page p,.page li{font:16.5px/1.65 var(--serif);color:#2c2720;max-width:72ch}
-.lead{font-size:18px!important;color:var(--ink2)!important}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column}
-.card .thumb{background:#e9e3d7;display:flex;align-items:center;justify-content:center;padding:14px;aspect-ratio:1/1}
-.card .thumb svg{max-width:100%;max-height:100%;box-shadow:0 2px 10px rgba(0,0,0,.18)}
-.card .cb{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.card .ct{font-weight:600}
-.card .cd{font-size:12.5px;color:var(--ink3);flex:1}
-.spec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
-.spec .sample{font-size:42px;line-height:1.2;margin:6px 0 10px;font-feature-settings:"liga","rlig","calt";word-break:break-word}
-.spec .meta{font-size:12.5px;color:var(--ink3)}
-.spec .cls{display:inline-block;font:600 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;background:#efe6d6;color:#6d5a3a;border-radius:4px;padding:2px 6px;margin-bottom:4px}
-table.t{border-collapse:collapse;width:100%;margin:10px 0;font:14.5px var(--serif);background:var(--panel);border-radius:10px;overflow:hidden}
-table.t th,table.t td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
-table.t th{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);background:#f2ece1}
-.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin-top:12px}
-.abc div{background:#fff;border:1px solid var(--line);border-radius:8px;text-align:center;padding:6px 0 2px;font-size:36px;line-height:1.25;font-feature-settings:"liga","rlig"}
-.abc div small{display:block;font:10px var(--sans);color:var(--ink3)}
-.timeline{border-left:2px solid var(--line2);margin:16px 0 0 8px;padding-left:22px}
-.timeline .ev{position:relative;margin-bottom:20px}
-.timeline .ev::before{content:"";position:absolute;left:-29px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--panel);border:2px solid var(--red)}
-.timeline .yr{font:600 12px var(--sans);letter-spacing:.06em;color:var(--red)}
-.timeline .ev p{margin:2px 0}
-.styles4{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:12px}
-.styles4 .spec p{font-size:14.5px}
-.note{background:#f6efe0;border-left:3px solid var(--gold);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+#status,#lgStatusBar{padding:6px 16px;border-top:1px solid var(--line);background:var(--panel);font-size:14.5px;color:var(--ink3);display:flex;gap:24px}
+#stMode{flex:1}
+/* reading pages */
+.page{max-width:1200px;margin:0 auto;padding:44px 32px 96px}
+.page.wide{max-width:1320px}
+.doc{display:grid;grid-template-columns:190px minmax(0,1fr);gap:0 56px}
+.doc>.toc{position:sticky;top:96px;align-self:start;display:flex;flex-direction:column;gap:9px;font-size:16px;line-height:1.25}
+.toc a{color:var(--ink2);text-decoration:none}
+.toc a:hover{color:var(--lapis);text-decoration:underline;text-underline-offset:3px}
+.ruled{margin:0 0 20px;font-weight:400;line-height:0}
+.ruled svg{display:block;width:100%;overflow:visible}
+.page h2{font:400 34px/1.15 'FK-maguntia',serif;margin:64px 0 12px;scroll-margin-top:84px}
+.page h3{font:700 20px/1.3 var(--sans);margin:28px 0 6px}
+.page p,.page li{font:18px/1.58 var(--serif);font-feature-settings:"onum","kern";max-width:68ch;margin:0 0 12px}
+.page ul,.page ol{padding-left:1.3em;margin:8px 0}
+.page li{margin:0 0 7px}.page li::marker{color:var(--rubric)}
+.page p.hint{font:15.5px/1.45 var(--sans);color:var(--ink3)}
+.page .lead{font-size:21px;line-height:1.5;color:var(--ink2)}
+.page .fc{font:15.5px/1.4 var(--sans);color:var(--ink2);margin:0}
+/* font specimens */
+.trybar{display:flex;gap:12px;align-items:center;margin:18px 0 6px;max-width:560px;font-size:16px}
+.trybar label{white-space:nowrap}
+.trybar input{font:19px var(--serif)}
+.spec{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center;border-top:1px solid var(--line2);padding:22px 0}
+.spec .gl{height:auto}
+.spec .meta{font-size:15.5px;line-height:1.4;color:var(--ink2)}
+.spec .meta b{display:block;font-size:18px;color:var(--ink)}
+.spec .meta .by{display:block;color:var(--ink3);font-size:14.5px;margin-top:4px}
+.spec .btns{margin:8px 0 0}
+table.t{border-collapse:collapse;width:100%;margin:14px 0;font:16.5px/1.42 var(--serif)}
+table.t th,table.t td{border-bottom:1px solid var(--line2);padding:10px 18px 10px 0;text-align:left;vertical-align:top}
+table.t th{font:700 16px var(--sans);border-bottom:2px solid var(--ink)}
+.twrap{overflow-x:auto}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));margin-top:14px;background:var(--sheet);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.abc div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 4px 4px;height:84px}
+.abc small{font-size:13.5px;color:var(--ink3)}
+.conv{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.conv textarea{min-height:140px}
+.conv .out{background:var(--sheet);border:1px solid var(--line2);border-radius:4px;padding:10px 14px;font:31px/1.35 'FK-maguntia',serif;min-height:140px;font-feature-settings:"liga","rlig";white-space:pre-wrap;overflow-wrap:anywhere}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px 24px;margin:20px 0}
+.figs figure{margin:0}
+.figs figure>svg{display:block;width:100%;background:var(--sheet);border:1px solid var(--line)}
+.figs figcaption{padding-top:10px;font-size:16px;line-height:1.42;color:var(--ink2)}
+.figs figcaption b{display:block;font:400 28px/1.2 'FK-maguntia',serif;color:var(--ink)}
+.figs .when{display:block;color:var(--ink3);margin-bottom:4px}
+/* history */
+.spans{margin:22px 0 8px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px 16px;align-items:center;font-size:16px}
+.spans .trk{position:relative;height:22px;background:linear-gradient(var(--line2),var(--line2)) 0 50%/100% 1px no-repeat}
+.spans .bar{position:absolute;top:3px;height:16px;background:var(--ink);clip-path:polygon(0 0,calc(100% - 9px) 0,100% 100%,9px 100%)}
+.spans .bar.late{background:var(--line2)}
+.spans .axis{position:relative;height:20px;font-size:14.5px;color:var(--ink3);font-feature-settings:"lnum","tnum"}
+.spans .axis span{position:absolute;transform:translateX(-50%)}
+.timeline{margin-top:18px}
+.ev{display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;padding:16px 0;border-top:1px solid var(--line)}
+.ev .yr{font:700 19px/1.4 var(--serif);font-feature-settings:"lnum";color:var(--rubric)}
+.ev p{margin:0}
+.note{border-top:2px solid var(--rubric);border-bottom:1px solid var(--line2);padding:16px 0;margin:32px 0}
 .note p{margin:0}
-.primer{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.primer figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px}
-.primer figcaption{font-size:12.5px;color:var(--ink2);padding:4px 4px 2px}
-.conv{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.conv textarea{min-height:120px}
-.conv .out{background:#fff;border:1px solid var(--line2);border-radius:7px;padding:10px 12px;font:30px/1.35 'FK-maguntia',serif;min-height:120px;font-feature-settings:"liga","rlig";white-space:pre-wrap}
-.page.wide{max-width:1280px}
-.psWrap{display:grid;grid-template-columns:360px minmax(0,1fr);gap:26px;align-items:start;margin-top:18px}
-.psForm{position:sticky;top:80px}
-.psPrev{background:#e9e3d7;border-radius:14px;padding:22px;display:flex;justify-content:center;align-items:center;height:min(78vh,900px)}
-.psPrev svg{max-width:100%;max-height:100%;box-shadow:0 2px 14px rgba(0,0,0,.18);background:#fff}
-.strokebox{background:#fff;border:1px solid var(--line2);border-radius:10px;padding:4px 12px 8px;margin:6px 0 12px;box-shadow:inset 3px 0 0 var(--red)}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#f7f2e8;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:99}
+/* practice sheets */
+.psWrap{display:grid;grid-template-columns:370px minmax(0,1fr);gap:32px;align-items:start;margin-top:26px}
+.psForm{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 20px 14px}
+.page .psForm p{margin:8px 0}
+.psPrev{background:var(--stone);padding:28px;display:flex;justify-content:center;align-items:center;height:min(80vh,900px);position:sticky;top:84px}
+.psPrev svg{max-width:100%;max-height:100%;box-shadow:0 1px 3px rgba(26,31,43,.22),0 10px 28px rgba(26,31,43,.14);background:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:34px 26px;margin-top:20px}
+.card{display:flex;flex-direction:column}
+.card .thumb{background:var(--stone);display:flex;align-items:center;justify-content:center;padding:16px;aspect-ratio:1/1.32;min-height:0;overflow:hidden}
+.card .thumb svg{max-width:100%;max-height:100%;box-shadow:0 1px 5px rgba(26,31,43,.22)}
+.card .ct{font-weight:700;font-size:17px;margin-top:10px}
+.card .cd{font-size:15.5px;line-height:1.38;color:var(--ink2);flex:1}
+.strokebox{border-bottom:1px solid var(--line2);padding-bottom:10px;margin-bottom:14px}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(12px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:4px;font-size:16px;max-width:92vw;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:99}
 #toast.on{opacity:1;transform:translateX(-50%)}
-@media (max-width:860px){
-  #tab-studio.on,#tab-logo.on{grid-template-columns:1fr;height:auto}
-  .psWrap{grid-template-columns:1fr!important}
-  #panel,#lgPanel{max-height:none;border-right:0;order:2}
-  #stage,#lgStage{min-height:60vh}
-  header{flex-wrap:wrap;gap:8px}
-  nav{margin-left:0}
-  .conv{grid-template-columns:1fr}
+@media (max-width:1180px){
+  nav{gap:18px}
+  .doc{grid-template-columns:minmax(0,1fr)}.doc>.toc{display:none}
+  .spec{grid-template-columns:minmax(0,1fr) 250px}
 }
+@media (max-width:860px){
+  html,body{height:auto}
+  header{flex-wrap:wrap;gap:0 20px;padding:10px 16px 0;min-height:0}
+  nav{margin:0 -16px;padding:0 16px;overflow-x:auto;width:calc(100% + 32px);gap:22px;scrollbar-width:none}
+  nav button{padding:10px 0 16px}nav button.on::after{bottom:7px;left:0;right:0}
+  #tab-studio.on,#tab-logo.on{display:flex;flex-direction:column}
+  #panel,#lgPanel{overflow:visible;border-right:0;order:2}
+  #stage,#lgStage{flex:none;height:58vh}
+  #stageinner,#lgInner{padding:20px}
+  #toolbar,#lgToolbar{flex-wrap:nowrap;overflow-x:auto;padding:8px}
+  .tool,#toolbar .btn{flex:none}
+  .tsep{flex:none;margin:0 2px}
+  #status{flex-wrap:wrap;gap:2px 16px}#stMode{order:3;flex:1 0 100%}
+  .page{padding:28px 18px 64px}
+  .psWrap,.conv,.spec{grid-template-columns:minmax(0,1fr)}
+  .spec{gap:12px}
+  .psPrev{position:static;height:auto;padding:16px}
+  .ev{grid-template-columns:1fr;gap:2px}
+  .spans{grid-template-columns:88px minmax(0,1fr);gap:10px}
+}
+@media (pointer:coarse){ .sw{width:30px;height:30px} .btn.sm,.tool,.seg button,.chars button{min-height:40px} .chars button{min-width:40px} }
+@media (prefers-reduced-motion:reduce){ *{transition:none!important;scroll-behavior:auto!important} }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-move" viewBox="0 0 24 24"><path d="M5 3l5.5 14 2-6 6-2z"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l3-8 8-8 5 5-8 8z M4 20l6-6"/></symbol><symbol id="i-line" viewBox="0 0 24 24"><path d="M4 18l12-14h4L8 18z"/></symbol><symbol id="i-eraser" viewBox="0 0 24 24"><path d="M4 15l9-10 7 6-8 9H8z M9 9.500l7 6 M12 20h8"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4 M4 9h10a5 5 0 010 10H9"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M16 5l4 4-4 4 M20 9H10a5 5 0 000 10h5"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-guides" viewBox="0 0 24 24"><path d="M3 5h18M3 19h18" stroke-dasharray="2.500 3"/><path d="M3 9.500h18M3 15h18"/></symbol><symbol id="i-weave" viewBox="0 0 24 24"><path d="M4 8h5M14 8h6M4 16h10M19 16h1M8 20V10M8 5V4M16 4v9M16 19v1"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol></svg>
 <header>
-  <div><div class="logo">Fraktur<b>art</b></div><div class="tagline">Blackletter &amp; Fraktur studio — type it, write it, export it</div></div>
-  <nav>
+  <div class="logo"><b>F</b>rakturart</div>
+  <nav aria-label="Sections">
     <button data-tab="studio" class="on">Studio</button>
     <button data-tab="practice">Practice sheets</button>
     <button data-tab="logo">Logo &amp; monogram</button>
     <button data-tab="refs">References</button>
-    <button data-tab="history">History &amp; Guide</button>
+    <button data-tab="history">History &amp; guide</button>
   </nav>
 </header>
 
 <!-- ================= STUDIO ================= -->
 <section class="tab on" id="tab-studio">
   <aside id="panel">
+    <details class="sec" id="tplSec"><summary>Start from a design</summary><div class="secbody"><div class="tpls" id="tpls"></div></div></details>
     <details class="sec" open><summary>Text blocks</summary><div class="secbody">
       <div class="blist" id="blist"></div>
-      <div class="btns"><button class="btn sm dark" id="addBlock">+ Add text</button><button class="btn sm" id="dupBlock">Duplicate</button><button class="btn sm" id="delBlock">Delete</button><button class="btn sm" id="upBlock" title="Bring forward">↑</button><button class="btn sm" id="downBlock" title="Send backward">↓</button></div>
+      <div class="btns"><button class="btn sm dark" id="addBlock">Add text</button><button class="btn sm" id="dupBlock">Duplicate</button><button class="btn sm" id="delBlock">Delete</button><button class="btn sm" id="upBlock" title="Bring forward" aria-label="Bring forward"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg></button><button class="btn sm" id="downBlock" title="Send backward" aria-label="Send backward"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></button></div>
       <div id="blockCtl"></div>
     </div></details>
 
@@ -173,20 +247,20 @@ table.t th{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:upper
 
   <div id="work">
     <div id="toolbar">
-      <button class="tool on" data-mode="select" title="Select & move text (V)">✥ Move <kbd>V</kbd></button>
-      <button class="tool" data-mode="pen" title="Write with the pen (P)">✒ Pen <kbd>P</kbd></button>
-      <button class="tool" data-mode="line" title="Straight broad-nib line (L). Shift snaps to 15°">╱ Line <kbd>L</kbd></button>
-      <button class="tool" data-mode="eraser" title="Erase pen strokes (E)">⌫ Eraser <kbd>E</kbd></button>
+      <button class="tool on" data-mode="select" title="Select & move text (V)"><svg class="i" aria-hidden="true"><use href="#i-move"/></svg>Move</button>
+      <button class="tool" data-mode="pen" title="Write with the pen (P)"><svg class="i" aria-hidden="true"><use href="#i-pen"/></svg>Pen</button>
+      <button class="tool" data-mode="line" title="Straight broad-nib line (L). Shift snaps to 15°"><svg class="i" aria-hidden="true"><use href="#i-line"/></svg>Line</button>
+      <button class="tool" data-mode="eraser" title="Erase pen strokes (E)"><svg class="i" aria-hidden="true"><use href="#i-eraser"/></svg>Eraser</button>
       <span class="tsep"></span>
-      <button class="tool" id="undo" title="Undo (Ctrl+Z)">↶</button>
-      <button class="tool" id="redo" title="Redo (Ctrl+Y)">↷</button>
+      <button class="tool" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg></button>
+      <button class="tool" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg></button>
       <span class="tsep"></span>
-      <button class="tool" id="zout">−</button><span id="zoomv">100%</span><button class="tool" id="zin">+</button><button class="tool" id="zfit">Fit</button>
+      <button class="tool" id="zout" title="Zoom out" aria-label="Zoom out"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><span id="zoomv" class="zv">100%</span><button class="tool" id="zin" title="Zoom in" aria-label="Zoom in"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button><button class="tool" id="zfit">Fit</button>
       <span class="tsep"></span>
-      <button class="tool" id="tglGuides" title="Show writing guides">☰ Guides</button>
-      <button class="tool" id="clearInk" title="Remove all pen strokes">Clear ink</button>
+      <button class="tool" id="tglGuides" title="Show writing guides"><svg class="i" aria-hidden="true"><use href="#i-guides"/></svg>Guides</button>
+      <button class="tool" id="clearInk" title="Remove all pen strokes">Clear strokes</button>
       <span style="flex:1"></span>
-      <button class="btn" id="qSvg">SVG</button>
+      <button class="btn" id="qSvg">Export SVG</button>
       <button class="btn dark" id="qPng">Export PNG</button>
     </div>
     <div id="stage"><div id="stageinner"><svg id="view" class="view select" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
@@ -196,12 +270,12 @@ table.t th{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:upper
 
 <!-- ================= PRACTICE ================= -->
 <section class="tab" id="tab-practice"><div class="page wide">
-  <h1>Practice sheets</h1>
+  <h1 class="ruled">Practice sheets</h1>
   <p class="lead">Printable guide sheets measured in nib widths, with grey models to trace for drills, letters and words. Set them up on the left, then print the PDF at 100% (actual size) or open the sheet in the Studio to write on it with the digital pen.</p>
   <div class="psWrap">
-    <div class="spec psForm"><div id="psForm"></div>
+    <div class="psForm"><div id="psForm"></div>
       <div class="btns"><button class="btn dark" id="psPdf">Download PDF</button><button class="btn" id="psPng">PNG 300 dpi</button><button class="btn" id="psSvg">SVG</button></div>
-      <div class="btns"><button class="btn red" id="psOpen">Open in Studio &amp; write</button></div></div>
+      <div class="btns"><button class="btn" id="psOpen">Open in Studio &amp; write</button></div></div>
     <div class="psPrev" id="psPrev"></div>
   </div>
   <h2>Ready-made sheets</h2>
@@ -214,12 +288,12 @@ table.t th{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:upper
   <aside id="lgPanel"></aside>
   <div id="lgWork">
     <div id="lgToolbar">
-      <button class="tool on" data-lmode="move" title="Drag letters">✥ Move</button>
-      <button class="tool" data-lmode="weave" title="Click crossings to weave over and under">⌘ Weave</button>
+      <button class="tool on" data-lmode="move" title="Drag letters"><svg class="i" aria-hidden="true"><use href="#i-move"/></svg>Move</button>
+      <button class="tool" data-lmode="weave" title="Click crossings to weave over and under"><svg class="i" aria-hidden="true"><use href="#i-weave"/></svg>Weave</button>
       <span class="tsep"></span>
-      <button class="tool" id="lundo" title="Undo">↶</button><button class="tool" id="lredo" title="Redo">↷</button>
+      <button class="tool" id="lundo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg class="i" aria-hidden="true"><use href="#i-undo"/></svg></button><button class="tool" id="lredo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg class="i" aria-hidden="true"><use href="#i-redo"/></svg></button>
       <span class="tsep"></span>
-      <button class="tool" id="lzout">−</button><span id="lzoomv" style="font:12px ui-monospace,monospace;color:var(--ink3);width:44px;text-align:center">100%</span><button class="tool" id="lzin">+</button><button class="tool" id="lzfit">Fit</button>
+      <button class="tool" id="lzout" title="Zoom out" aria-label="Zoom out"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button><span id="lzoomv" class="zv">100%</span><button class="tool" id="lzin" title="Zoom in" aria-label="Zoom in"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button><button class="tool" id="lzfit">Fit</button>
     </div>
     <div id="lgStage"><div id="lgInner"><svg id="lgView" class="view select" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
     <div id="lgStatusBar"><span id="lgStatus"></span></div>
@@ -227,38 +301,39 @@ table.t th{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:upper
 </section>
 
 <!-- ================= REFERENCES ================= -->
-<section class="tab" id="tab-refs"><div class="page">
-  <h1>References</h1>
+<section class="tab" id="tab-refs"><div class="page doc"><nav class="toc" aria-label="On this page"></nav><div>
+  <h1 class="ruled">References</h1>
   <p class="lead">Free fonts, alphabet charts, nib proportions, stroke basics and the typesetting rules that make Fraktur look right.</p>
 
   <h2>The fonts</h2>
   <p>All fonts are free under the SIL Open Font License (OFL 1.1). You can use them for personal and commercial artwork, print and logos, and you can embed them. You may not sell the font files on their own. They are built into this page, so exports work offline.</p>
-  <div class="grid" id="fontGrid"></div>
+  <div class="trybar"><label for="tryText">Try your own words</label><input type="text" id="tryText" maxlength="40" value="Kunst &amp; Handwerk"></div>
+  <div id="fontGrid"></div>
 
   <h2>Alphabet chart</h2>
-  <div class="btns"><select id="abcFont" style="max-width:280px"></select></div>
+  <div class="btns"><select id="abcFont" style="max-width:280px" aria-label="Font for the alphabet chart"></select></div>
   <div class="abc" id="abc"></div>
 
   <h2>Long-ſ converter</h2>
-  <p>Converts modern spelling to historical Fraktur orthography with long ſ. Type <code>|</code> at a compound boundary (<code>Haus|tür</code>) to force a round s there. Copy the result into Affinity, InDesign or Word and set it in a Fraktur font.</p>
-  <div class="conv"><textarea id="convIn">Das Wasser des Brunnens ist so klar wie Glas. Haus|tür, Aus|gang, Liebesbrief.</textarea><div class="out" id="convOut"></div></div>
+  <p>Converts modern spelling to historical Fraktur orthography with long ſ. Type <code>|</code> at a compound boundary (<code>Haus|tür</code>) to force a round s there. The converter cannot find these boundaries itself: without the mark, <i>Liebesbrief</i> would wrongly become <i>Liebeſbrief</i>. Copy the result into Affinity, InDesign or Word and set it in a Fraktur font.</p>
+  <div class="conv"><textarea id="convIn" spellcheck="false" aria-label="Modern spelling">Das Wasser des Brunnens ist so klar wie Glas. Haus|tür, Aus|gang, Liebes|brief.</textarea><div class="out" id="convOut"></div></div>
   <div class="btns"><button class="btn" id="convCopy">Copy converted text</button></div>
 
   <h2>Nib proportions</h2>
   <p>Blackletter is measured in <em>nib widths</em>: hold the pen at the writing angle and stack small squares to set the height of the letters. The values below are common teaching starting points; teachers and historical manuscripts vary.</p>
-  <table class="t">
+  <div class="twrap"><table class="t">
     <tr><th>Style</th><th>Pen angle</th><th>x-height</th><th>Ascender / descender</th><th>Look</th></tr>
-    <tr><td>Textura Quadrata</td><td>40–45°</td><td>5 nw</td><td>2–3 nw</td><td>Compressed "picket fence"; diamond feet and heads; white space ≈ stroke width</td></tr>
+    <tr><td>Textura Quadrata</td><td>40–45°</td><td>5 nw</td><td>2–3 nw</td><td>Compressed “picket fence”; diamond feet and heads; white space ≈ stroke width</td></tr>
     <tr><td>Rotunda</td><td>≈30°</td><td>4–5 nw</td><td>2–3 nw</td><td>Rounder, wider, lighter; southern European (Italy, Spain)</td></tr>
     <tr><td>Schwabacher</td><td>30–40°</td><td>4½–5 nw</td><td>2½–3 nw</td><td>Broad, round and lively; pointed-oval o, open g</td></tr>
-    <tr><td>Fraktur</td><td>35–40°</td><td>5–6 nw</td><td>3–4 nw</td><td>"Broken" curves; forked ascenders; swelling "elephant-trunk" capitals</td></tr>
+    <tr><td>Fraktur</td><td>35–40°</td><td>5–6 nw</td><td>3–4 nw</td><td>“Broken” curves; forked ascenders; swelling “elephant-trunk” capitals</td></tr>
     <tr><td>Bastarda</td><td>35–45°</td><td>4–5 nw</td><td>3–5 nw</td><td>Faster book-hand; tapering f and long ſ below the line; looped ascenders</td></tr>
-  </table>
+  </table></div>
   <p class="hint">In the Studio, <b>Writing guides</b> draws these rows for any nib width. A Pilot Parallel 3.8&nbsp;mm nib is about 14&nbsp;px on an A4 page in this app (96&nbsp;px per inch); 6.0&nbsp;mm is about 23&nbsp;px. Export the guides with the page to print practice sheets at true size.</p>
 
-  <h2>Stroke primer — Textura</h2>
+  <h2>Textura stroke primer</h2>
   <p>Almost the whole Textura alphabet is built from a few strokes made with a fixed pen angle. Practise these until the diamonds are crisp and the stems are evenly spaced. The diagrams are drawn by the same nib engine as the Studio pen, at 40°.</p>
-  <div class="primer" id="primer"></div>
+  <div class="figs" id="primer"></div>
 
   <h2>Typesetting rules for Fraktur</h2>
   <h3>Long ſ and round s</h3>
@@ -269,30 +344,31 @@ table.t th{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:upper
   </ul>
   <h3>Ligatures</h3>
   <ul>
-    <li><b>ch, ck, tz</b> (and in many fonts ſt, ſſ, ff, fi, fl) are set as one unit. In <em>Sperrsatz</em> (spaced-out emphasis), ch, ck and tz stay together.</li>
+    <li><b>ch, ck, tz and ſt</b> are set as one unit. They stay joined even in <em>Sperrsatz</em> (spaced-out emphasis). Frakturart does this automatically when you add letter spacing.</li>
+    <li>Many fonts also join ſſ, ſi, ff, fi and fl. These are optional, and Frakturart opens them up in spaced text.</li>
     <li>Never ligate across a compound boundary: Schilf|insel, Auf|lage. In this app the <code>|</code> character prevents the ligature and is not printed.</li>
   </ul>
   <h3>Emphasis and capitals</h3>
   <ul>
-    <li>Fraktur has no italic and traditionally no bold. Emphasis is <b>Sperrsatz</b>: add letter spacing to the word (use <i>Letter spacing</i> on a separate block).</li>
+    <li>Fraktur has no italic. The usual emphasis is <b>Sperrsatz</b>: add letter spacing to the word (use <i>Letter spacing</i> on a separate block). Older books often switch to Schwabacher or a larger size, and bold Frakturs only spread with 19th-century advertising.</li>
     <li><b>Avoid ALL CAPS.</b> Fraktur capitals were never designed to stand next to each other and become unreadable.</li>
     <li>Foreign words and names were traditionally set in Antiqua (roman type) inside Fraktur text.</li>
   </ul>
 
   <h2>Tools &amp; materials</h2>
-  <table class="t">
+  <div class="twrap"><table class="t">
     <tr><th>Tool</th><th>Good for</th><th>Notes</th></tr>
-    <tr><td>Pilot Parallel Pen (1.5 / 2.4 / 3.8 / 6.0 mm)</td><td>Beginners, practice, quick lettering</td><td>Cartridge pen with a sharp flat nib; 3.8 mm suits Textura practice on A4</td></tr>
+    <tr><td>Pilot Parallel Pen (for example 1.5, 2.4, 3.8 or 6.0 mm)</td><td>Beginners, practice, quick lettering</td><td>Cartridge pen with a sharp flat nib; 3.8 mm suits Textura practice on A4</td></tr>
     <tr><td>Brause Bandzug, Speedball C-series, Mitchell Roundhand</td><td>Dip-pen work, fine edges</td><td>Need a holder and ink; use a reservoir for longer strokes</td></tr>
     <tr><td>Automatic pen / Coit pen</td><td>Large display letters, posters</td><td>Wide, even strokes; great for poster-size blackletter</td></tr>
     <tr><td>Flat brush / brush pen</td><td>Signage, tattoo flash, expressive work</td><td>Turn the brush to keep the angle; use the <i>Brush</i> nib in the Studio</td></tr>
-    <tr><td>Ink: sumi, gouache, iron gall</td><td>Black / colour / historical</td><td>Gouache for rubrication (red initials); iron gall turns brown over time</td></tr>
+    <tr><td>Ink: sumi, gouache, iron gall</td><td>Black / colour / historical</td><td>Gouache for rubrication (red initials); iron gall darkens as it dries, then browns over centuries</td></tr>
     <tr><td>Paper: layout pad, marker paper, Rhodia dot grid</td><td>Practice</td><td>Smooth paper stops feathering; print guide sheets from the Studio</td></tr>
-  </table>
+  </table></div>
 
   <h2>Glossary</h2>
-  <table class="t">
-    <tr><td><b>Blackletter</b></td><td>Umbrella term for the Gothic scripts and types (Textura, Rotunda, Schwabacher, Fraktur, Bastarda). German: <i>gebrochene Schriften</i>, "broken scripts".</td></tr>
+  <div class="twrap"><table class="t">
+    <tr><td><b>Blackletter</b></td><td>Umbrella term for the Gothic scripts and types (Textura, Rotunda, Schwabacher, Fraktur, Bastarda). German: <i>gebrochene Schriften</i>, “broken scripts”.</td></tr>
     <tr><td><b>Minim</b></td><td>The basic vertical stroke of i, m, n, u. Textura is a rhythm of minims.</td></tr>
     <tr><td><b>Ductus</b></td><td>The number, order and direction of strokes in a letter.</td></tr>
     <tr><td><b>Nib width (nw)</b></td><td>The width of a flat pen. Letter heights are measured in nib widths.</td></tr>
@@ -300,42 +376,43 @@ table.t th{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:upper
     <tr><td><b>Versal / Initial</b></td><td>A large, often decorated capital at the start of a text, spanning several lines.</td></tr>
     <tr><td><b>Sperrsatz</b></td><td>Letter-spaced emphasis, the Fraktur equivalent of italic.</td></tr>
     <tr><td><b>Ruling / pricking</b></td><td>The lines (and the holes that guided them) that scribes drew before writing a page.</td></tr>
-  </table>
-</div></section>
+  </table></div>
+</div></div></section>
 
 <!-- ================= HISTORY ================= -->
-<section class="tab" id="tab-history"><div class="page">
-  <h1>History &amp; Guide</h1>
-  <p class="lead">Blackletter — <i>gebrochene Schrift</i>, "broken script" — is named after its characteristic feature: curves are broken into angled strokes. It dominated European writing for centuries and German printing until the 20th century.</p>
+<section class="tab" id="tab-history"><div class="page doc"><nav class="toc" aria-label="On this page"></nav><div>
+  <h1 class="ruled">History &amp; guide</h1>
+  <p class="lead">Blackletter, in German <i>gebrochene Schrift</i> or “broken script”, is named after what the pen does: it breaks curves into angled strokes. It shaped most of Latin Europe's book writing from the 12th to the 15th century, and German printing until 1941.</p>
 
-  <h2>Four families</h2>
-  <div class="styles4">
-    <div class="spec"><span class="cls">c. 1150 →</span><div class="sample" style="font-family:'FK-cook'">Textura</div><p>The formal book hand of the Gothic period: tall, compressed, vertical, with diamond-shaped heads and feet. It gives a woven, textile-like page, which is where the name comes from (<i>textus</i>, "woven").</p></div>
-    <div class="spec"><span class="cls">13th c. →</span><div class="sample" style="font-family:'FK-pirata'">Rotunda</div><p>The southern, rounder Gothic of Italy and Spain. Wider, with fewer broken curves. It was widely used for liturgical books and early printing south of the Alps.</p></div>
-    <div class="spec"><span class="cls">c. 1470s →</span><div class="sample" style="font-family:'FK-grenze'">Schwabacher</div><p>A broad, vigorous German type with roots in the Bastarda hands. It was the main German printing type around 1500. Early Reformation prints made heavy use of it.</p></div>
-    <div class="spec"><span class="cls">1513 →</span><div class="sample" style="font-family:'FK-maguntia'">Fraktur</div><p>Developed for Emperor Maximilian I. It is elegant and "broken", with forked ascenders and swashy capitals. It became <i>the</i> German type for four centuries.</p></div>
-  </div>
+  <h2>Four families, one letter</h2>
+  <p>The quickest way to tell the families apart is the lowercase o. Count where the bowl is broken and where it is round. These four are drawn by the Studio’s nib engine, each at its usual pen angle. They are teaching models, not copies of one source.</p>
+  <div class="figs" id="famO"></div>
+
+  <h2>When each was in use</h2>
+  <p>Dark strokes show the main period, pale strokes the time each lived on in smaller roles. The dates are approximate, because scripts overlap and fade slowly.</p>
+  <div class="spans" id="spans"></div>
 
   <h2>Timeline</h2>
   <div class="timeline">
-    <div class="ev"><div class="yr">LATE 12TH CENTURY</div><p>In northern France, England and the Low Countries, the round Carolingian minuscule becomes more compressed and angular. This is the origin of Gothic <i>textualis</i>. A narrower letter saved parchment, and the broad pen held at a steep angle produced the broken forms.</p></div>
-    <div class="ev"><div class="yr">c. 1455</div><p>Johannes Gutenberg prints the 42-line Bible in Mainz with a Textura type modelled closely on manuscript hands, complete with hundreds of ligatures and abbreviations. Initials and rubrics were often added by hand afterwards.</p></div>
-    <div class="ev"><div class="yr">1470s–1500</div><p>Schwabacher becomes the dominant German printing type.</p></div>
-    <div class="ev"><div class="yr">1513–1517</div><p>For Emperor Maximilian I, Johann Schönsperger in Augsburg prints the <i>Gebetbuch</i> (1513) and later the <i>Theuerdank</i> (1517) in new, calligraphic types: the first Frakturs.</p></div>
-    <div class="ev"><div class="yr">1520s</div><p>In Nuremberg, the writing master Johann Neudörffer and the punchcutter Hieronymus Andreae refine Fraktur. Albrecht Dürer publishes geometric constructions of Gothic capitals in his <i>Underweysung der Messung</i> (1525).</p></div>
-    <div class="ev"><div class="yr">16TH–19TH CENTURY</div><p>Fraktur is the standard type in the German-speaking lands and widely used in Scandinavia and the Baltic. Most other European countries switch to roman type (Antiqua).</p></div>
-    <div class="ev"><div class="yr">c. 1800–1941</div><p>The <i>Antiqua-Fraktur dispute</i>: should German be printed in roman or in Fraktur? In 1911 the Reichstag narrowly voted against making Antiqua the official type. Designers like Rudolf Koch create new blackletter faces in the 1910s–20s. Edward Johnston's <i>Writing &amp; Illuminating, &amp; Lettering</i> (1906) revives broad-pen calligraphy in Britain.</p></div>
-    <div class="ev"><div class="yr">1941</div><p>The National Socialist regime abruptly reverses its earlier promotion of Fraktur. Martin Bormann's circular of 3 January 1941 (the <i>Normalschrifterlass</i>) falsely labels it "Schwabacher Judenlettern" and orders Antiqua as the standard type. Fraktur never returns to everyday printing.</p></div>
-    <div class="ev"><div class="yr">TODAY</div><p>Blackletter lives on as a display style: newspaper mastheads, beer and wine labels, certificates, heavy-metal and hip-hop graphics, Chicano lettering, tattoos and fashion. It is also misused by extremists, so context and wording matter when you design with it.</p></div>
+    <div class="ev"><div class="yr">12th century</div><p>In northern France, England and the Low Countries, the round Carolingian minuscule becomes narrower and more angular: the origin of Gothic <i>textualis</i>. Compressed letters fitted more text on costly parchment, but fashion and the pointed look of the age mattered as well. Its most formal grade is Textura.</p></div>
+    <div class="ev"><div class="yr">c. 1455</div><p>Johannes Gutenberg completes the 42-line Bible in Mainz. Its Textura type follows manuscript hands so closely that it needs nearly 300 different characters, including ligatures, abbreviations and letters in several widths. Initials and rubrics were mostly added by hand.</p></div>
+    <div class="ev"><div class="yr">1470s–1530s</div><p>Schwabacher spreads from southern Germany and becomes the leading type for books in German. Many early Reformation pamphlets are set in it.</p></div>
+    <div class="ev"><div class="yr">1513–1517</div><p>For Emperor Maximilian I, the Augsburg printer Johann Schönsperger prints the <i>Gebetbuch</i> (1513) and the <i>Theuerdank</i> (1517, dated from Nuremberg) in new calligraphic types: the first Frakturs. The Theuerdank letters are credited to the imperial secretary Vinzenz Rockner.</p></div>
+    <div class="ev"><div class="yr">1520s</div><p>In Nuremberg, the writing master Johann Neudörffer and the punchcutter Hieronymus Andreae give Fraktur its lasting form. In his <i>Underweysung der Messung</i> (1525), Albrecht Dürer constructs Roman capitals with compass and ruler, and a Textura alphabet from small stacked squares.</p></div>
+    <div class="ev"><div class="yr">16th–19th century</div><p>Fraktur is the standard type of the German-speaking lands and is widely used in Scandinavia and the Baltic. Most of western and southern Europe moves to roman type (Antiqua).</p></div>
+    <div class="ev"><div class="yr">c. 1800–1911</div><p>The <i>Antiqua–Fraktur dispute</i>: should German be printed in roman or in Fraktur? In May 1911 the Reichstag narrowly rejects a petition to make Antiqua the official type.</p></div>
+    <div class="ev"><div class="yr">1906–1930s</div><p>A calligraphic revival. Edward Johnston’s <i>Writing &amp; Illuminating, &amp; Lettering</i> (1906) brings the broad pen back in Britain, and Rudolf Koch in Offenbach draws a new generation of blackletters. The bold Fraktur in this app goes back to his 1910 type.</p></div>
+    <div class="ev"><div class="yr">1933–1941</div><p>The National Socialist regime first promotes blackletter as “German” type. Then Martin Bormann’s circular of 3 January 1941 (the <i>Normalschrifterlass</i>) falsely calls it “Schwabacher Judenlettern” and orders Antiqua as the standard. The practical motive usually given is that readers in occupied Europe found it hard to read.</p></div>
+    <div class="ev"><div class="yr">After 1945</div><p>Fraktur does not return as an everyday type. It lives on in display: newspaper mastheads, beer and wine labels, certificates, heavy-metal and hip-hop graphics, Chicano lettering, tattoos and fashion. Extremists misuse it too, so context and wording matter when you design with it.</p></div>
   </div>
 
-  <div class="note"><p><b>Not the same thing:</b> <i>Kurrent</i> and <i>Sütterlin</i> are German <em>handwriting</em> (cursive) scripts, not Fraktur. A person writing a letter in 1920 used Sütterlin; the newspaper they read was printed in Fraktur.</p></div>
+  <div class="note"><p><b>Not the same thing:</b> <i>Kurrent</i> and <i>Sütterlin</i> are German <em>handwriting</em> (cursive) scripts, not Fraktur. An adult writing a letter in 1920 used Kurrent. Sütterlin is a simplified school version, commissioned in 1911 and taught in Prussian schools from 1915. The newspaper on the same table was printed in Fraktur.</p></div>
 
   <h2>Recognising Fraktur</h2>
   <ul>
     <li><b>Mixed curves and breaks.</b> The bowls of the lowercase are partly round and partly broken. Textura is broken everywhere.</li>
     <li><b>Forked ascenders.</b> The tops of b, h, k and l split into two small points.</li>
-    <li><b>"Elephant-trunk" capitals.</b> Swelling, curling strokes on the uppercase, often with a hairline flourish.</li>
+    <li><b>“Elephant-trunk” capitals.</b> Swelling, curling strokes on the uppercase, often with a hairline flourish.</li>
     <li><b>Long ſ and ligatures.</b> ſ inside words, plus ch, ck and tz joined together.</li>
   </ul>
 
@@ -344,12 +421,13 @@ table.t th{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:upper
     <li><b>One hero, one helper.</b> Use blackletter for the headline or name and pair it with a calm roman or sans for the details.</li>
     <li><b>Mind the size.</b> Fraktur is dense. Below about 10 pt in print it loses legibility, while large sizes show off the pen logic.</li>
     <li><b>Colour like a scribe.</b> Black text, red initials and headings (rubrics), and gold for one accent. Use the <i>Initial</i> settings in the Studio.</li>
-    <li><b>Use the texture.</b> A light parchment ground and a touch of ink roughness make digital type feel written. For clean prepress output (plotters, vinyl, laser, foil), use <i>Clean SVG</i>.</li>
+    <li><b>Use the texture.</b> A light parchment ground and a touch of ink roughness make digital type feel written. For clean production output (plotters, vinyl, laser, foil), use <i>Clean SVG</i>.</li>
     <li><b>Check the words.</b> Some phrases set in Fraktur carry historical connotations. Read your text in context before printing it on a banner or a tattoo.</li>
   </ul>
 
   <h2>Using the Studio</h2>
   <ol>
+    <li><b>Start:</b> begin on the blank sheet, or open one of the designs under <i>Start from a design</i> and change it.</li>
     <li><b>Type:</b> add text blocks, choose a font and set size, spacing, alignment, arc, colours, outline, shadow and initials. <code>|</code> marks compound boundaries.</li>
     <li><b>Lines:</b> the <b>Line</b> tool (L) draws straight broad-nib strokes. In Move mode, click any stroke to change its nib, width, angle and colour afterwards, or drag its end handles.</li>
     <li><b>Write:</b> switch to the <b>Pen</b> (P). Choose a nib (broad, pointed, brush, marker), its width and angle, and write with a mouse, trackpad or stylus. Pen pressure is used when available. Turn on <b>Guides</b> for nib-width rows.</li>
@@ -359,9 +437,9 @@ table.t th{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:upper
     <li><b>Trace:</b> set a text block to <i>Ghost</i> to trace over real letterforms with the pen. Ghost text is never exported.</li>
     <li><b>Export:</b> PNG up to 8× (≈ 750 dpi for A4), SVG with effects, or <b>Clean SVG</b>: pure vector outlines with no filters, for Affinity, Illustrator, cutters and engravers. Text is always converted to outlines, so no fonts are needed downstream.</li>
   </ol>
-</div></section>
+</div></div></section>
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 <input type="file" id="fileIn" accept=".json,application/json" hidden>
 
 <script>/*OPENTYPE*/</script>
@@ -374,13 +452,13 @@ table.t th{font:600 11.5px var(--sans);letter-spacing:.08em;text-transform:upper
 ============================================================ */
 const FONT_META = [
   {id:'maguntia', file:'UnifrakturMaguntia-Book', name:'UnifrakturMaguntia', cls:'Fraktur', by:"j. 'mach' wust, after Peter Wiegel; original by C. A. Fahrenwaldt (1901)", note:'Classic Fraktur with real ch / ck / tz ligatures and long ſ. The best choice for authentic German text.'},
-  {id:'cook', file:'UnifrakturCook-Bold', name:'UnifrakturCook', cls:'Textura (bold)', by:"j. 'mach' wust, after Peter Wiegel", note:'Heavy, dark Textura — Gutenberg-style pages, headings, mastheads.'},
-  {id:'grenze', file:'GrenzeGotisch', name:'Grenze Gotisch', cls:'Gotisch / Schwabacher-like', by:'Renata Polastri (Omnibus-Type)', note:'Modern hybrid with long ſ and many ligatures; very readable.'},
+  {id:'cook', file:'UnifrakturCook-Bold', name:'UnifrakturCook', cls:'Bold Fraktur (Koch)', by:"j. 'mach' wust, after Peter Wiegel; original by Rudolf Koch (1910)", note:'Dark and compact, with the hand-cut energy of Koch\'s bold German type. Headings, posters and mastheads.'},
+  {id:'grenze', file:'GrenzeGotisch', name:'Grenze Gotisch', cls:'Modern blackletter', by:'Renata Polastri (Omnibus-Type)', note:'A roman redrawn as blackletter, with long ſ. Broad and very readable.'},
   {id:'texturina', file:'Texturina', name:'Texturina', cls:'Textura text face', by:'Guillermo Torres Carreño (Omnibus-Type)', note:'Lighter Textura designed for longer reading.'},
-  {id:'pirata', file:'PirataOne-Regular', name:'Pirata One', cls:'Rotunda-like display', by:'Rodrigo Fuenzalida, Nicolás Massi', note:'Clean, open blackletter for posters, labels and logos.'},
-  {id:'fruktur', file:'Fruktur-Regular', name:'Fruktur', cls:'Fraktur display (slanted)', by:'Viktoriya Grabowska, Eben Sorkin', note:'Lively, dynamic, slightly italic Fraktur. Great for names and short words.'},
+  {id:'pirata', file:'PirataOne-Regular', name:'Pirata One', cls:'Simplified Textura', by:'Rodrigo Fuenzalida, Nicolás Massi', note:'Clean, open blackletter for posters, labels and logos.'},
+  {id:'fruktur', file:'Fruktur-Regular', name:'Fruktur', cls:'Upright-italic display', by:'Viktoriya Grabowska, Eben Sorkin', note:'Heavy and friendly, built like an upright italic. Good for names and short words.'},
   {id:'rocker', file:'NewRocker-Regular', name:'New Rocker', cls:'Blackletter display', by:'Pablo Impallari, Brenda Gallo, Rodrigo Fuenzalida', note:'Bold display blackletter for fan banners, merch and music.'},
-  {id:'germania', file:'GermaniaOne-Regular', name:'Germania One', cls:'Condensed blackletter', by:'John Vargas Beltrán', note:'Narrow and sturdy with long ſ. Good for labels and mastheads.'},
+  {id:'germania', file:'GermaniaOne-Regular', name:'Germania One', cls:'Fraktur–geometric hybrid', by:'John Vargas Beltrán', note:'Fraktur crossed with geometric sans, with long ſ. It resembles the simplified blackletters of 1930s Germany, so consider the association.'},
   {id:'jacquard', file:'Jacquard24-Regular', name:'Jacquard 24', cls:'Pixel blackletter', by:'Sarah Cadigan-Fried', note:'Blackletter built on a weaving (jacquard) grid: embroidery and pixel art.'},
   {id:'bastarda', file:'JacquardaBastarda9-Regular', name:'Jacquarda Bastarda 9', cls:'Pixel Bastarda', by:'Sarah Cadigan-Fried', note:'Tiny-grid Bastarda: cross-stitch, knitting charts and retro games.'},
 ];
@@ -395,7 +473,9 @@ const FONTS = {};
     try{
       const font = opentype.parse(buf.buffer);
       const upm = font.unitsPerEm;
-      const capH = (font.tables.os2 && font.tables.os2.sCapHeight ? font.tables.os2.sCapHeight : upm*0.7)/upm;
+      // some fonts carry a wrong cap height in their OS/2 table (UnifrakturCook: 0.24 em), so check it against the H
+      const os2 = (font.tables.os2 && font.tables.os2.sCapHeight || 0)/upm, H = font.charToGlyph('H').getBoundingBox().y2/upm || .7;
+      const capH = Math.abs(os2-H) < H*.25 ? os2 : H;
       FONTS[m.id] = {id:m.id, font, upm, capH, hasLongS: font.charToGlyphIndex('ſ')>0, meta:m};
     }catch(e){ console.error('font', m.file, e); }
   }
@@ -410,12 +490,52 @@ function gd(F,g){
 }
 const r1 = v => Math.round(v*10)/10, r3 = v => Math.round(v*1000)/1000;
 
+/* ---------- shaping ----------
+   opentype.js only applies ligatures inside runs of A–z, so ſt, ſſ or ſch would never join.
+   The ligature tables are therefore read once per font and applied here.
+   req = required ligatures (ch, ck, tz, ſt): these stay joined in letter-spaced text (Sperrsatz). */
+function ligTable(F){
+  if(F.ligs) return F.ligs;
+  const f=F.font, out=new Map(), ls=f.charToGlyphIndex('ſ');
+  const REQ=new Set([['c','h'],['c','k'],['t','z'],['ſ','t']].map(p=>p.map(c=>f.charToGlyphIndex(c)).join()));
+  const add=(sub,by)=>{ const g=typeof by==='number'?by:by&&by.by; if(!g||sub.some(x=>!x)) return; if(!out.has(sub[0])) out.set(sub[0],[]); out.get(sub[0]).push({sub,by:g,req:REQ.has(sub.join())}); };
+  if(f.tables.gsub) for(const tag of ['rlig','liga']) for(const script of ['latn','DFLT']){
+    let L=[]; try{ L=f.substitution.getLigatures(tag,script)||[]; }catch(e){}
+    if(L.length){ L.forEach(l=>add(l.sub,l.by)); break; } }
+  // fonts with ligature glyphs but no feature that uses them: match by glyph name (c_h, longs_t …)
+  if(!out.size) for(let i=0;i<f.glyphs.length;i++){ const n=f.glyphs.get(i).name||''; if(!/^(longs|[a-z])(_(longs|[a-z]))+$/.test(n)) continue;
+    add(n.split('_').map(c=>c==='longs'?ls:f.charToGlyphIndex(c)),i); }
+  for(const l of out.values()) l.sort((a,b)=>b.sub.length-a.sub.length);
+  return F.ligs=out;
+}
+/* text → positioned glyphs; "|" separates parts that must not join */
+function shape(F,text,size,{liga=true,ls=0}={}){
+  const f=F.font, k=size/F.upm, T=ligTable(F), glyphs=[]; let x=0;
+  for(const seg of text.split('|')){
+    const ids=[...seg].map(c=>f.charToGlyphIndex(c)), gs=[];
+    for(let i=0;i<ids.length;){
+      const hit=liga&&(T.get(ids[i])||[]).find(l=>(ls<=0||l.req)&&l.sub.every((g,j)=>ids[i+j]===g));
+      gs.push(f.glyphs.get(hit?hit.by:ids[i])); i+=hit?hit.sub.length:1;
+    }
+    gs.forEach((g,i)=>{ glyphs.push({g,gx:x}); x+=(g.advanceWidth||0)*k+ls; if(i<gs.length-1) x+=(f.getKerningValue(g,gs[i+1])||0)*k; });
+  }
+  return {glyphs,adv:x};
+}
+/* a line of text as a standalone, correctly shaped SVG (reference pages) */
+function glyphSVG(id,text,size,label){
+  const F=getF(id), k=size/F.upm, t=F.hasLongS?convertLongS(text,true):text, {glyphs}=shape(F,t,size);
+  let x1=1e9,x2=-1e9,y1=-size*.78,y2=size*.24, p='';
+  for(const {g,gx} of glyphs){ const d=gd(F,g); if(!d) continue; const b=g.getBoundingBox(); x1=Math.min(x1,gx+b.x1*k); x2=Math.max(x2,gx+b.x2*k); y1=Math.min(y1,-b.y2*k); y2=Math.max(y2,-b.y1*k); p+=`<path transform="translate(${r1(gx)} 0) scale(${Math.round(k*1e5)/1e5})" d="${d}"/>`; }
+  if(x2<x1){ x1=0; x2=1; }
+  return `<svg class="gl" role="img" aria-label="${esc(label||text)}" width="${r1(x2-x1)}" height="${r1(y2-y1)}" viewBox="${r1(x1)} ${r1(y1)} ${r1(x2-x1)} ${r1(y2-y1)}" fill="currentColor">${p}</svg>`;
+}
+
 /* long s: ſ everywhere except at end of a segment / before non-letters */
-function longS(t){ return t.replace(/s(?=[A-Za-zÀ-ÖØ-öø-ÿſ])/g,'ſ'); }
-function convertLongS(txt){
+function longS(t){ return t.replace(/s(?=\p{L})/gu,'ſ'); }
+function convertLongS(txt,keepBars){
   return txt.split(/(\s+)/).map(w=>{
     if(/^\s+$/.test(w)) return w;
-    return w.split('|').map(seg=>seg.replace(/[^\s]+/g, x=>longS(x))).join('');
+    return w.split('|').map(seg=>seg.replace(/[^\s]+/g, x=>longS(x))).join(keepBars?'|':'');
   }).join('');
 }
 
@@ -480,11 +600,11 @@ function layoutBlock(b){
   const key = JSON.stringify(b);
   if (LC.has(key)) return LC.get(key);
   const F=getF(b.font), size=Math.max(4,b.size), s=size/F.upm, lh=size*b.lh;
-  const liga=!!b.liga, opt={kerning:true, features:{liga, rlig:liga}, letterSpacing:b.ls/size};
+  const liga=!!b.liga;
   const useLS = b.longs && F.hasLongS;
   const spaceW = F.font.getAdvanceWidth(' ', size, {kerning:false}) + b.ls + b.ws;
   const dropN = (b.init>=2 && (b.align==='left'||b.align==='justify') && !b.arc) ? Math.round(b.init) : 0;
-  const mkSeg = (t,init)=>{ const glyphs=[]; const adv=F.font.forEachGlyph(t,0,0,size,opt,(g,gx)=>glyphs.push({g,gx})); return {glyphs,adv,init}; };
+  const mkSeg = (t,init)=>{ const {glyphs,adv}=shape(F,t,size,{liga,ls:b.ls}); return {glyphs,adv,init}; };
 
   let initC=null, first=true;
   const words=[];
@@ -623,7 +743,7 @@ function strokePath(st){
   }
   return d;
 }
-function getStrokeD(st){ if(!st._d) Object.defineProperty(st,'_d',{value:strokePath(st),writable:true,enumerable:false}); return st._d; }
+function getStrokeD(st){ if(!st._d) Object.defineProperty(st,'_d',{value:strokePath(st),writable:true,configurable:true,enumerable:false}); return st._d; }
 function samplePoly(P,step=1.5){ const out=[]; for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(l/step));for(let k=0;k<n;k++){const t=k/n;out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,.5]);}} out.push([...P[P.length-1],.5]); return out; }
 
 /* ============================================================
@@ -782,20 +902,47 @@ function svgDoc(st,o={}){
 /* ============================================================
    APP STATE, HISTORY
 ============================================================ */
+let zoomed=false, lzoomed=false; // true once the user has zoomed by hand: resizing then keeps their zoom
 let S = null, sel = 0, selStroke=-1, mode='select', zoom=1;
 const hist={stack:[],i:-1};
 const ser = st => JSON.stringify(st);
 function commit(){
   const s=ser(S); if(hist.stack[hist.i]===s) return;
   hist.stack=hist.stack.slice(0,hist.i+1); hist.stack.push(s); if(hist.stack.length>80) hist.stack.shift(); hist.i=hist.stack.length-1;
-  try{ localStorage.setItem('frakturart-v1', s); }catch(e){}
+  saveLocal();
 }
+function saveLocal(){ try{ localStorage.setItem('frakturart-v1', hist.stack[hist.i]); }catch(e){} }
 function loadState(s){ S=JSON.parse(s); sel=Math.min(sel,S.blocks.length-1); if(sel<0) sel=0; if(selStroke>=S.strokes.length) selStroke=-1; }
-function undo(){ if(hist.i>0){ hist.i--; loadState(hist.stack[hist.i]); refreshAll(); } }
-function redo(){ if(hist.i<hist.stack.length-1){ hist.i++; loadState(hist.stack[hist.i]); refreshAll(); } }
-function fixState(st){ const d=defaultState(); for(const k of Object.keys(d)) if(st[k]===undefined) st[k]=d[k];
-  for(const k of ['page','ink','frame','ruling','pen','guides']) st[k]=Object.assign({},d[k],st[k]);
-  st.page.bg=Object.assign({},d.page.bg,st.page.bg); st.blocks=st.blocks.map(b=>newBlock(b)); return st; }
+function undo(){ if(hist.i>0){ hist.i--; saveLocal(); loadState(hist.stack[hist.i]); refreshAll(); } }
+function redo(){ if(hist.i<hist.stack.length-1){ hist.i++; saveLocal(); loadState(hist.stack[hist.i]); refreshAll(); } }
+/* Saved pages and project files are merged into SVG markup, so every value is checked against
+   its default: numbers must be numbers, colours #rrggbb, options from the known list. */
+const ENUM={align:['left','center','right','justify'],fill:['ink','gold','gradient','none'],initStyle:['plain','gold','box','double','filled'],vis:['normal','ghost','hidden'],type:['broad','pointed','brush','marker']};
+function like(def,val,key){
+  if(Array.isArray(def)) return Array.isArray(val)&&val.length===def.length&&val.every(Number.isFinite)?val:def;
+  if(def&&typeof def==='object'){ const o={}; for(const k in def) o[k]=like(def[k],val&&typeof val==='object'?val[k]:undefined,k); return o; }
+  if(typeof def==='number'){ const n=typeof val==='string'&&val.trim()?+val:val; return typeof n==='number'&&Number.isFinite(n)?n:def; }
+  if(typeof def==='boolean') return typeof val==='boolean'?val:def;
+  if(typeof val!=='string') return def;
+  if(def[0]==='#') return /^#[0-9a-f]{6}$/i.test(val)?val:def;
+  if(key==='font') return FONTS[val]?val:def;
+  if(key==='initFont') return FONTS[val]||val==='same'?val:def;
+  if(ENUM[key]) return ENUM[key].includes(val)?val:def;
+  return val;
+}
+function fixState(st){
+  if(!st||typeof st!=='object'||!st.page||!Array.isArray(st.blocks)) throw new Error('not a Frakturart project');
+  const d=defaultState(), out=like({page:d.page,ink:d.ink,frame:d.frame,ruling:d.ruling,pen:d.pen,guides:d.guides},st);
+  const mm=st.page.mm; out.page.mm=Array.isArray(mm)&&mm.length===2&&mm.every(Number.isFinite)?mm:null;
+  for(const k of ['w','h']) out.page[k]=Math.max(50,Math.min(6000,out.page[k]));
+  if(!PAGE_PRESETS[out.page.preset]) out.page.preset='custom';
+  if(!BG[out.page.bg.style]) out.page.bg.style='plain';
+  out.blocks=st.blocks.map(b=>like(newBlock(),b));
+  const num=a=>Array.isArray(a)&&a.length>=2&&a.every(Number.isFinite), sd={type:'broad',width:14,angle:40,color:'#16130f',opacity:1,pressure:0,rough:0,taper:.5,seed:1};
+  out.strokes=(Array.isArray(st.strokes)?st.strokes:[]).flatMap(s=>{ const o=like(sd,s);
+    if(s&&num(s.line)&&s.line.length===4) o.line=s.line; else { o.pts=(s&&Array.isArray(s.pts)?s.pts:[]).filter(num); if(!o.pts.length) return []; } return [o]; });
+  return out;
+}
 
 /* ============================================================
    RENDER
@@ -811,19 +958,19 @@ function renderNow(){
   let ov='';
   const ssel=S.strokes[selStroke];
   if(mode==='select' && ssel){ const k=1/zoom; const P=ssel.line?[[ssel.line[0],ssel.line[1]],[ssel.line[2],ssel.line[3]]]:ssel.pts; let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9; for(const p of P){x1=Math.min(x1,p[0]);y1=Math.min(y1,p[1]);x2=Math.max(x2,p[0]);y2=Math.max(y2,p[1]);} const m=ssel.width/2+4;
-    ov=`<g pointer-events="none"><rect x="${x1-m}" y="${y1-m}" width="${x2-x1+2*m}" height="${y2-y1+2*m}" fill="none" stroke="#9e1b1b" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/>`+(ssel.line?[0,1].map(i=>`<circle cx="${ssel.line[i*2]}" cy="${ssel.line[i*2+1]}" r="${6*k}" fill="#fff" stroke="#9e1b1b" stroke-width="${1.5*k}"/>`).join(''):'')+'</g>'; }
+    ov=`<g pointer-events="none"><rect x="${x1-m}" y="${y1-m}" width="${x2-x1+2*m}" height="${y2-y1+2*m}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="${3*k}"/><rect x="${x1-m}" y="${y1-m}" width="${x2-x1+2*m}" height="${y2-y1+2*m}" fill="none" stroke="#23438e" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/>`+(ssel.line?[0,1].map(i=>`<circle cx="${ssel.line[i*2]}" cy="${ssel.line[i*2+1]}" r="${6*k}" fill="#fff" stroke="#23438e" stroke-width="${1.5*k}"/>`).join(''):'')+'</g>'; }
   else if(mode==='select' && S.blocks[sel]){
     const b=S.blocks[sel], L=layoutBlock(b), bb=L.bbox, cx=bb.x+bb.w/2, cy=bb.y+bb.h/2, k=1/zoom;
-    ov=`<g transform="rotate(${b.rot||0} ${cx} ${cy})" pointer-events="none"><rect x="${bb.x}" y="${bb.y}" width="${bb.w}" height="${bb.h}" fill="none" stroke="#9e1b1b" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/>`+
-       `<rect x="${bb.x+bb.w-5*k}" y="${bb.y+bb.h/2-9*k}" width="${10*k}" height="${18*k}" rx="${3*k}" fill="#fff" stroke="#9e1b1b" stroke-width="${1.2*k}" data-h="w"/></g>`;
+    ov=`<g transform="rotate(${b.rot||0} ${cx} ${cy})" pointer-events="none"><rect x="${bb.x}" y="${bb.y}" width="${bb.w}" height="${bb.h}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="${3*k}"/><rect x="${bb.x}" y="${bb.y}" width="${bb.w}" height="${bb.h}" fill="none" stroke="#23438e" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/>`+
+       `<rect x="${bb.x+bb.w-5*k}" y="${bb.y+bb.h/2-9*k}" width="${10*k}" height="${18*k}" rx="${3*k}" fill="#fff" stroke="#23438e" stroke-width="${1.2*k}" data-h="w"/></g>`;
   }
-  view.innerHTML=`<defs>${defs}</defs>${body}<g id="ov">${ov}</g><path id="live" d=""/><path id="rope" d="" fill="none" stroke="#9e1b1b" stroke-width="${1.2/zoom}" stroke-dasharray="${3/zoom} ${3/zoom}" style="display:none"/>`;
-  document.getElementById('stSize').textContent=`${W} × ${H} px`+(S.page.mm?` · ${S.page.mm[0]} × ${S.page.mm[1]} mm`:'');
+  view.innerHTML=`<defs>${defs}</defs>${body}<g id="ov">${ov}</g><path id="live" d=""/><path id="rope" d="" fill="none" stroke="#23438e" stroke-width="${1.2/zoom}" stroke-dasharray="${3/zoom} ${3/zoom}" style="display:none"/>`;
+  document.getElementById('stSize').textContent=`${W} × ${H} px`+(S.page.mm?`, ${S.page.mm[0]} × ${S.page.mm[1]} mm`:'');
   document.getElementById('stMode').textContent={select:'Move: drag a text block. Drag the handle on its right edge to change the wrap width.',pen:'Pen: write on the page. Pen pressure is used when available. [ and ] change the nib width.',line:'Line: drag a straight broad-nib stroke. Shift locks the angle. Click a line in Move mode to edit it.',eraser:'Eraser: click or drag over pen strokes.'}[mode];
-  document.getElementById('stInfo').textContent=`${S.blocks.length} text block${S.blocks.length===1?'':'s'} · ${S.strokes.length} stroke${S.strokes.length===1?'':'s'}`;
+  document.getElementById('stInfo').textContent=`${S.blocks.length} text block${S.blocks.length===1?'':'s'}, ${S.strokes.length} stroke${S.strokes.length===1?'':'s'}`;
   document.getElementById('zoomv').textContent=Math.round(zoom*100)+'%';
 }
-function fit(){ const st=document.getElementById('stage'); const z=Math.min((st.clientWidth-80)/S.page.w,(st.clientHeight-80)/S.page.h); zoom=Math.max(.05,Math.min(4,z)); renderNow(); }
+function fit(){ zoomed=false; const st=document.getElementById('stage'); const z=Math.min((st.clientWidth-80)/S.page.w,(st.clientHeight-80)/S.page.h); zoom=Math.max(.05,Math.min(4,z)); renderNow(); }
 
 /* ============================================================
    PANEL / CONTROLS
@@ -831,17 +978,17 @@ function fit(){ const st=document.getElementById('stage'); const z=Math.min((st.
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 function getP(path){ const [root,...rest]=path.split('.'); let o= root==='b'? S.blocks[sel] : root==='s'? S.strokes[selStroke] : S[root]; for(const k of rest){ if(o==null) return undefined; o=o[k]; } return o; }
 function setP(path,v){ const [root,...rest]=path.split('.'); let o= root==='b'? S.blocks[sel] : root==='s'? S.strokes[selStroke] : S[root]; if(root==='s') invalidate(o); for(let i=0;i<rest.length-1;i++) o=o[rest[i]]; o[rest[rest.length-1]]=v; }
-const rng=(label,key,min,max,step=1,fmt='')=>`<div class="row"><label>${label}</label><input type="range" data-k="${key}" min="${min}" max="${max}" step="${step}"${typeof max==='string'?` data-max="${max}"`:''}><output data-o="${key}" data-f="${fmt}"></output></div>`;
-const sel_=(label,key,opts)=>`<div class="row two"><label>${label}</label><select data-k="${key}">${opts.map(o=>Array.isArray(o)?`<option value="${o[0]}">${o[1]}</option>`:`<option>${o}</option>`).join('')}</select></div>`;
+const rng=(label,key,min,max,step=1,fmt='')=>`<div class="row"><label>${label}</label><input type="range" aria-label="${label}" data-k="${key}" min="${min}" max="${max}" step="${step}"${typeof max==='string'?` data-max="${max}"`:''}><output data-o="${key}" data-f="${fmt}"></output></div>`;
+const sel_=(label,key,opts)=>`<div class="row two"><label>${label}</label><select aria-label="${label}" data-k="${key}">${opts.map(o=>Array.isArray(o)?`<option value="${o[0]}">${o[1]}</option>`:`<option>${o}</option>`).join('')}</select></div>`;
 const chk=(label,key)=>`<label class="chk"><input type="checkbox" data-k="${key}"> ${label}</label>`;
-const col=(label,key,sw=true)=>`<div class="row two"><label>${label}</label><div class="colorrow"><input type="color" data-k="${key}">${sw?INKS.map(([n,c])=>`<button class="sw" title="${n}" style="background:${c}" data-sw="${key}" data-c="${c}"></button>`).join(''):''}</div></div>`;
-const segc=(label,key,opts)=>`<div class="row two"><label>${label}</label><div class="seg" data-segk="${key}">${opts.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div></div>`;
+const col=(label,key,sw=true)=>`<div class="row two"><label>${label}</label><div class="colorrow"><input type="color" aria-label="${label}" data-k="${key}">${sw?INKS.map(([n,c])=>`<button class="sw" title="${n}" aria-label="${label}: ${n}" style="background:${c}" data-sw="${key}" data-c="${c}"></button>`).join(''):''}</div></div>`;
+const segc=(label,key,opts)=>`<div class="row two"><label>${label}</label><div class="seg" role="group" aria-label="${label}" data-segk="${key}">${opts.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div></div>`;
 const fontOpts=()=>FONT_META.map(m=>[m.id,`${m.name} — ${m.cls}`]);
 
 function buildPanels(){
   $('#blockCtl').innerHTML=
-    `<textarea data-k="b.text" spellcheck="false"></textarea>
-     <div class="chars">${['ſ','ß','ä','ö','ü','Ä','Ö','Ü','„','“','‚','‘','–','—','&','·','|'].map(c=>`<button data-ch="${c}" title="${c==='|'?'Compound boundary: round s, no ligature (not printed)':'Insert '+c}">${c}</button>`).join('')}</div>
+    `<textarea aria-label="Text of the selected block" data-k="b.text" spellcheck="false"></textarea>
+     <div class="chars">${['ſ','ß','ä','ö','ü','Ä','Ö','Ü','„','“','‚','‘','–','—','&','·','|'].map(c=>`<button data-ch="${c}" aria-label="Insert ${c}" title="${c==='|'?'Compound boundary: round s, no ligature (not printed)':'Insert '+c}">${c}</button>`).join('')}</div>
      <p class="hint">Type <code>|</code> at compound boundaries (<code>Haus|tür</code>). Long ſ is added automatically when the font supports it.</p>
      ${sel_('Font','b.font',fontOpts())}
      ${rng('Size','b.size',8,600,1,'px')}
@@ -879,7 +1026,7 @@ function buildPanels(){
 
   $('#pageCtl').innerHTML=
     `${sel_('Format','page.preset',Object.entries(PAGE_PRESETS).map(([k,v])=>[k,v.label]))}
-     <div class="row two"><label>Size (px)</label><div style="display:flex;gap:6px"><input type="number" id="pw" min="100" max="6000"><input type="number" id="ph" min="100" max="6000"></div></div>
+     <div class="row two"><label>Size (px)</label><div style="display:flex;gap:6px"><input type="number" id="pw" aria-label="Page width in pixels" min="100" max="6000"><input type="number" id="ph" aria-label="Page height in pixels" min="100" max="6000"></div></div>
      ${sel_('Background','page.bg.style',Object.entries(BG).map(([k,v])=>[k,v.label]))}
      ${col('Base colour','page.bg.color',false)}
      ${rng('Stains / mottling','page.bg.amount',0,1,.01)}
@@ -970,7 +1117,7 @@ function refreshPanel(){
     else if(document.activeElement!==el || el.type==='range') el.value = v;
   }
   for(const o of $$('output[data-o]')){ if(o.dataset.o.startsWith('s.')&&!sk) continue; const v=getP(o.dataset.o); if(v!==undefined) o.textContent=(Math.abs(v)<10&&v%1?(+v).toFixed(2):Math.round(v*10)/10)+(o.dataset.f&&o.dataset.f!=='nib'?o.dataset.f:''); }
-  for(const sg of $$('[data-segk]')){ if(sg.dataset.segk.startsWith('s.')&&!sk) continue; const v=String(getP(sg.dataset.segk)); for(const bt of sg.children) bt.classList.toggle('on',bt.dataset.v===v); }
+  for(const sg of $$('[data-segk]')){ if(sg.dataset.segk.startsWith('s.')&&!sk) continue; const v=String(getP(sg.dataset.segk)); for(const bt of sg.children) { bt.classList.toggle('on',bt.dataset.v===v); bt.setAttribute('aria-pressed',bt.dataset.v===v); } }
   for(const d of $$('[data-show]')){
     const m=d.dataset.show.match(/^([\w.]+)(=|!=|>)(.+)$/); if(m[1].startsWith('s.')&&!sk) continue; const v=getP(m[1]);
     d.style.display = (m[2]==='='? String(v)===m[3] : m[2]==='!='? String(v)!==m[3] : +v>+m[3]) ? '' : 'none';
@@ -982,7 +1129,7 @@ function refreshPanel(){
   renderBlockList();
 }
 function renderBlockList(){
-  $('#blist').innerHTML=S.blocks.map((b,i)=>`<div class="bitem${i===sel?' on':''}" data-bi="${i}"><span class="bt" style="font-family:'FK-${b.font}'">${esc(b.text.split('\n')[0]||'(empty)')}</span><span class="bf">${b.vis!=='normal'?b.vis+' · ':''}${getF(b.font).meta.name}</span></div>`).join('') || '<p class="hint">No text yet — add a block.</p>';
+  $('#blist').innerHTML=S.blocks.map((b,i)=>`<button class="bitem${i===sel?' on':''}" data-bi="${i}"><span class="bt" style="font-family:'FK-${b.font}'">${esc(b.text.split('\n')[0]||'(empty)')}</span><span class="bf">${b.vis==='normal'?'':b.vis==='ghost'?'Ghost, ':'Hidden, '}${getF(b.font).meta.name}</span></button>`).join('') || '<p class="hint">No text yet. Add a block, pick a design above, or take the pen and write.</p>';
 }
 function esc(s){ return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function refreshAll(){ refreshPanel(); renderNow(); }
@@ -1004,7 +1151,7 @@ function onCtl(e,isChange){
 function scaleLayout(nw,nh){
   const fx=nw/S.page.w, fy=nh/S.page.h, f=Math.min(fx,fy);
   for(const b of S.blocks){ b.x*=fx; b.y*=fy; b.w*=fx; b.size*=f; b.ls*=f; b.ws*=f; b.outline*=f; b.shadow*=f; }
-  for(const s of S.strokes){ s.pts=s.pts.map(p=>[p[0]*fx,p[1]*fy,p[2]]); s.width*=f; s._d=null; }
+  for(const s of S.strokes){ if(s.line) s.line=s.line.map((v,i)=>v*(i%2?fy:fx)); else s.pts=s.pts.map(p=>[p[0]*fx,p[1]*fy,p[2]]); s.width*=f; invalidate(s); }
   S.frame.inset*=f; S.frame.weight*=f; S.ruling.margin*=f; S.ruling.spacing*=f;
 }
 
@@ -1020,7 +1167,7 @@ function strokeHit(x,y){ for(let i=S.strokes.length-1;i>=0;i--){ const s=S.strok
 function chaikin(P,n){ for(let it=0;it<n;it++){ if(P.length<3) break; const Q=[P[0]]; for(let i=0;i<P.length-1;i++){ const a=P[i],b=P[i+1]; Q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25,a[2]*.75+b[2]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75,a[2]*.25+b[2]*.75]); } Q.push(P[P.length-1]); P=Q; }
   const out=[P[0]]; for(let i=1;i<P.length;i++){ const l=out[out.length-1]; if(Math.hypot(P[i][0]-l[0],P[i][1]-l[1])>=.7||i===P.length-1) out.push(P[i]); } return out; }
 function newStrokeFromPen(extra){ const p=S.pen; return Object.assign({type:p.type,width:p.width,angle:p.angle,color:p.color,opacity:p.opacity,pressure:p.pressure,rough:p.rough,taper:p.taper,seed:(Math.random()*1000)|0},extra); }
-function invalidate(s){ if(s) s._d=null; }
+function invalidate(s){ if(s) delete s._d; }
 
 view.addEventListener('pointerdown',e=>{
   if(e.button!==0) return;
@@ -1136,21 +1283,40 @@ async function exportPDF(st=S,name='frakturart'){
 }
 
 function T(page,bgStyle,extra){ const st=defaultState(); const p=PAGE_PRESETS[page]; st.page.preset=page; st.page.w=p.w; st.page.h=p.h; st.page.mm=p.mm||null; st.page.bg={style:bgStyle,...BG[bgStyle],seed:7}; delete st.page.bg.label; st.blocks=[]; return Object.assign(st,extra||{}); }
+const TEMPLATES=[
+  {n:'Manuscript page',make(){ const st=T('a4p','vellum'); st.ruling={on:true,spacing:46,color:'#a8201a',opacity:.22,margin:96};
+    st.blocks=[newBlock({text:'Das erste Buch Mose',size:40,color:'#a8201a',x:120,y:108,w:554,align:'left'}),
+      newBlock({text:'Am Anfang schuff Gott Himel vnd Erden. Vnd die Erde war wüst vnd leer, vnd es war finster auff der Tieffe, Vnd der Geist Gottes schwebet auff dem Wasser. Vnd Gott sprach, Es werde Liecht, Vnd es ward Liecht. Vnd Gott sahe, das das Liecht gut war, Da scheidet Gott das Liecht vom Finsternis, vnd nennet das liecht, Tag, vnd die finsternis, Nacht.',size:37,lh:46/37,x:120,y:203,w:554,align:'justify',init:4,initStyle:'filled',initColor:'#25418f'})]; return st; }},
+  {n:'Certificate',make(){ const st=T('a4l','cotton'); st.frame={style:'double',color:'#25418f',inset:46,weight:4,corners:'lozenge'};
+    st.blocks=[newBlock({text:'Urkunde',size:150,x:162,y:135,w:800,init:1,initColor:'#a8201a'}),newBlock({text:'für besondere Verdienste um das Handwerk',font:'grenze',size:30,x:162,y:365,w:800}),
+      newBlock({text:'Johanna Musterfrau',size:74,color:'#a8201a',x:162,y:445,w:800}),newBlock({text:'Verliehen am 1. Mai',font:'grenze',size:28,x:162,y:615,w:800})]; return st; }},
+  {n:'Beer label',make(){ const st=T('label','oxblood'); st.frame={style:'double',color:'#c9a24a',inset:48,weight:7,corners:'lozenge'};
+    st.blocks=[newBlock({text:'Kloster|brauerei',size:92,color:'#f3ead6',x:140,y:215,w:620,arc:58}),newBlock({text:'Dunkel',size:248,fill:'gold',x:80,y:430,w:740}),
+      newBlock({text:'Nach altem Rezept gebraut',size:46,color:'#f3ead6',x:120,y:815,w:660}),newBlock({text:'5,2 % vol',font:'grenze',size:36,color:'#c9a24a',x:120,y:960,w:660})]; return st; }},
+  {n:'Newspaper masthead',make(){ const st=T('mast','plain'); st.ink={...st.ink,rough:0,bleed:0,texture:0};
+    st.blocks=[newBlock({text:'Der Morgenbote',size:235,lh:1,x:60,y:22,w:1680}),newBlock({text:'Unabhängige Zeitung für Stadt und Land',font:'grenze',size:38,ls:2,x:60,y:328,w:1680})];
+    const l=y=>({type:'marker',width:4,angle:0,color:'#16130f',opacity:1,pressure:0,rough:0,taper:0,seed:1,line:[60,y,1740,y]}); st.strokes=[l(316),l(398)]; return st; }},
+];
+function buildTemplates(){
+  $('#tpls').innerHTML=TEMPLATES.map((t,i)=>{ const st=t.make(), {defs,body}=buildSVG(st,{uid:'t'+i,export:true,clean:true}); return `<button class="tpl" data-tpl="${i}"><span><svg viewBox="0 0 ${st.page.w} ${st.page.h}" style="${st.page.w>st.page.h*1.3?'width:100%;height:auto':'height:100%;width:auto'}" aria-hidden="true"><defs>${defs}</defs>${body}</svg></span>${t.n}</button>`; }).join('');
+  $('#tplSec').open=!S.blocks.length&&!S.strokes.length;
+}
 /* ============================================================
    PRACTICE SHEETS
 ============================================================ */
 const PS_STYLES={
-  textura:{label:'Textura Quadrata',font:'cook',angle:40,xh:5,asc:3,desc:3,slant:0},
+  textura:{label:'Textura Quadrata',font:'pirata',angle:40,xh:5,asc:3,desc:3,slant:0},
   fraktur:{label:'Fraktur',font:'maguntia',angle:40,xh:5,asc:3.5,desc:3.5,slant:0},
-  schwabacher:{label:'Schwabacher / Gotisch',font:'grenze',angle:35,xh:5,asc:3,desc:3,slant:0},
-  rotunda:{label:'Rotunda',font:'pirata',angle:30,xh:4.5,asc:2.5,desc:2.5,slant:0},
+  schwabacher:{label:'Schwabacher proportions',font:'grenze',angle:35,xh:5,asc:3,desc:3,slant:0},
+  rotunda:{label:'Rotunda proportions',font:'texturina',angle:30,xh:4.5,asc:2.5,desc:2.5,slant:0},
   light:{label:'Light Textura',font:'texturina',angle:40,xh:5,asc:3,desc:3,slant:0},
-  fruktur:{label:'Fraktur, slanted',font:'fruktur',angle:40,xh:5,asc:3.5,desc:3.5,slant:8},
+  koch:{label:'Bold Fraktur (Koch)',font:'cook',angle:40,xh:5,asc:3,desc:3,slant:0},
+  fruktur:{label:'Slanted display',font:'fruktur',angle:40,xh:5,asc:3.5,desc:3.5,slant:8},
 };
 const PS_CONTENT=[['blank','Blank guides only'],['zigzag','Drill: pen-angle zigzag'],['lozenge','Drill: lozenges (diamonds)'],['minim','Drill: minims (picket fence)'],['arch','Drill: arches n / m'],['oshape','Drill: broken o'],['fence','Drill: rhythm i n o'],['stems','Drill: ascenders & descenders'],
   ['families','Letters: families'],['lower1','Letters: lowercase a–g'],['lower2','Letters: lowercase h–n'],['lower3','Letters: lowercase o–u'],['lower4','Letters: lowercase v–z, ſ ß'],['upper1','Letters: capitals A–G'],['upper2','Letters: capitals H–N'],['upper3','Letters: capitals O–U'],['upper4','Letters: capitals V–Z, Ä Ö Ü'],['digits','Letters: numerals'],['ligatures','Letters: ligatures & long ſ'],['words','Words: practice words'],['pangram','Words: pangrams'],['custom','Your own text']];
 const PS_DEF={style:'textura',page:'a4p',nib:3.8,angle:40,xh:5,asc:3,desc:3,gap:1.5,slant:0,content:'minim',layout:'full',trace:'#b8b2a7',gcolor:'#5b85c2',custom:'Übung macht den Meister'};
-let PS=Object.assign({},PS_DEF); try{ const s=localStorage.getItem('frakturart-ps'); if(s) PS=Object.assign({},PS_DEF,JSON.parse(s)); }catch(e){}
+let PS=Object.assign({},PS_DEF); try{ const s=localStorage.getItem('frakturart-ps'); if(s) PS=like(PS_DEF,JSON.parse(s)); if(!PAGE_PRESETS[PS.page]) PS.page=PS_DEF.page; }catch(e){}
 const FAMILIES=['i u n m r','o c e','a d g q','b h l k','f ſ t','p v w y','x z s'];
 const WORDS=['minimum','nummer','immer','innen','Feder','Tinte','Schrift','Wasser','Kunst','Liebe','Handwerk','Fraktur','Textura','Buchstabe','Licht','Morgen','Stunde','Himmel','Garten','Brücke'];
 const PANGRAMS='Franz jagt im komplett verwahrlosten Taxi quer durch Bayern. Zwölf Boxkämpfer jagen Viktor quer über den großen Sylter Deich. Victor jagt zwölf Boxkämpfer quer über den großen Sylter Deich.';
@@ -1167,6 +1333,8 @@ function drillUnit(kind,i,X,A,D){
   }
   return {w:2,s:[]};
 }
+// facts for the builder's hint; not enumerable, so they never end up in a saved page
+const sheetNote=(st,k,v)=>Object.defineProperty(st,k,{value:v,enumerable:false});
 function psState(o){
   const sty=PS_STYLES[o.style]||PS_STYLES.textura, st=T(o.page,'plain');
   st.page.bg.color='#ffffff'; st.ink={...st.ink,rough:0,bleed:0,texture:0};
@@ -1176,7 +1344,7 @@ function psState(o){
   const rows=guideRows(st), {mL,mR}=guideMargins(st), x0=mL+nw*.9, avail=mR-x0-nw*.5;
   const cLabel=(PS_CONTENT.find(c=>c[0]===o.content)||['',''])[1];
   st.blocks.push(newBlock({text:`${sty.label} · ${cLabel} · nib ${o.nib} mm · ${o.angle}° · x-height ${o.xh} nw`,font:'texturina',size:13,align:'left',x:mL,y:26,w:st.page.w*2,color:'#8d8273',longs:false}));
-  st.blocks.push(newBlock({text:'Name ______________________     Datum ______________',font:'texturina',size:12,align:'right',x:0,y:st.page.h-26,w:mR,color:'#a49a8b',longs:false}));
+  st.blocks.push(newBlock({text:'Name ______________________     Date ______________',font:'texturina',size:12,align:'right',x:0,y:st.page.h-26,w:mR,color:'#a49a8b',longs:false}));
   const used = o.layout==='alt' ? rows.filter((r,i)=>i%2===0) : rows;
   if(o.content==='blank' || !used.length) return st;
   const end = o.layout==='start' ? x0+avail*.4 : x0+avail;
@@ -1193,7 +1361,7 @@ function psState(o){
   // letter content set in the style's font, scaled so its x-height sits on the guides
   const F=getF(sty.font), xb=F.font.charToGlyph('x').getBoundingBox().y2/F.upm, size=X*nw/(xb||.5);
   const ws=nw*.8, sp=F.font.getAdvanceWidth(' ',size)+ws;
-  const wOf=t=>{ let w=0; t.split(' ').forEach((p,i)=>{ if(i) w+=sp; w+=F.font.getAdvanceWidth(F.hasLongS?longS(p):p,size,{features:{liga:true,rlig:true}}); }); return w; };
+  const wOf=t=>{ let w=0; t.split(' ').forEach((p,i)=>{ if(i) w+=sp; w+=shape(F,F.hasLongS?convertLongS(p,true):p,size).adv; }); return w; };
   const fill=unit=>{ let s=unit; while(wOf(s+' '+unit)<=end-x0) s+=' '+unit; return s; };
   let units=null, lines=[];
   const az='abcdefghijklmnopqrstuvwxyz', AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -1205,9 +1373,9 @@ function psState(o){
   const step = used.length>1 ? used[1].base-used[0].base : 100;
   const blk=(txt,x)=>newBlock({text:txt,font:sty.font,size:Math.round(size*100)/100,lh:step/size,ls:0,ws,align:'left',x,y:used[0].base-size*.85,w:st.page.w*3,color:o.trace,longs:true,liga:true});
   if(units){
-    const cols=Math.min(o.layout==='start'?2:4,Math.ceil(units.length/used.length)), colW=avail/cols, rowsN=Math.ceil(units.length/cols);
+    const widest=Math.max(...units.map(wOf)), cols=Math.max(1,Math.min(o.layout==='start'?2:4,Math.ceil(units.length/used.length),Math.floor(avail/(widest+nw*1.5)))), colW=avail/cols, rowsN=Math.min(used.length,Math.ceil(units.length/cols)); sheetNote(st,'cut',Math.max(0,units.length-rowsN*cols));
     for(let c=0;c<cols;c++){
-      const L=units.slice(c*rowsN,(c+1)*rowsN).map(u=>{ if(o.layout==='start'){ let s=u+' '+u; if(wOf(s+' '+u)<=colW*.55) s+=' '+u; return s; } let s=u; for(let k=0;k<60 && wOf(s+' '+u)<=colW-nw*2;k++) s+=' '+u; return s; });
+      const L=units.slice(c*rowsN,(c+1)*rowsN).map(u=>{ if(o.layout==='start'){ let s=u; if(wOf(s+' '+u)<=colW-nw*1.5) s+=' '+u; if(wOf(s+' '+u)<=colW*.55) s+=' '+u; return s; } let s=u; for(let k=0;k<60 && wOf(s+' '+u)<=colW-nw*2;k++) s+=' '+u; return s; });
       if(L.length) st.blocks.push(blk(L.join('\n'),x0+c*colW));
     }
     return st;
@@ -1216,7 +1384,7 @@ function psState(o){
     let curL=''; for(const w of src.split(/\s+/).filter(Boolean)){ const t=curL?curL+' '+w:w; if(curL && wOf(t)>end-x0){ lines.push(curL); curL=w; } else curL=t; } if(curL) lines.push(curL);
     if(o.content!=='custom'){ let k=0; while(lines.length<used.length && k<40){ lines.push(lines[k%Math.max(1,lines.length)]); k++; } }
   }
-  lines=lines.slice(0,used.length);
+  lines=lines.slice(0,used.length); sheetNote(st,'wide',lines.some(l=>wOf(l)>avail+nw));
   st.blocks.push(blk(lines.join('\n'),x0));
   return st;
 }
@@ -1228,11 +1396,11 @@ const PS_PRESETS=[
   {n:'Broken o',d:'Two strokes that meet in hairlines: a hexagon, not a circle.',o:{content:'oshape'}},
   {n:'Rhythm i n o',d:'Model row and copy row: alternating minim, arch and o.',o:{content:'fence',layout:'alt'}},
   {n:'Ascenders & descenders',d:'Long stems for b, d, h, l and p, q.',o:{content:'stems'}},
-  {n:'Textura letter families',d:'Letters grouped by shared strokes.',o:{content:'families',layout:'start'}},
+  {n:'Textura letter families',d:'Letters grouped by shared strokes.',o:{content:'families',layout:'start',nib:2.4}},
   {n:'Textura a–g',d:'Trace the grey models, then copy them across the row.',o:{content:'lower1',layout:'start'}},
   {n:'Textura h–n',d:'Trace the grey models, then copy them across the row.',o:{content:'lower2',layout:'start'}},
   {n:'Textura o–u',d:'Trace the grey models, then copy them across the row.',o:{content:'lower3',layout:'start'}},
-  {n:'Textura v–z, ſ ß',d:'The last letters plus long ſ and ß.',o:{content:'lower4',layout:'start'}},
+  {n:'Textura v–z, ß',d:'The last letters and ß.',o:{content:'lower4',layout:'start'}},
   {n:'Fraktur a–g',d:'UnifrakturMaguntia models on Fraktur proportions.',o:{style:'fraktur',content:'lower1',layout:'start',asc:3.5,desc:3.5}},
   {n:'Fraktur h–n',d:'UnifrakturMaguntia models on Fraktur proportions.',o:{style:'fraktur',content:'lower2',layout:'start',asc:3.5,desc:3.5}},
   {n:'Fraktur o–u',d:'UnifrakturMaguntia models on Fraktur proportions.',o:{style:'fraktur',content:'lower3',layout:'start',asc:3.5,desc:3.5}},
@@ -1241,37 +1409,37 @@ const PS_PRESETS=[
   {n:'Fraktur capitals H–N',d:'Elephant-trunk capitals in two columns.',o:{style:'fraktur',content:'upper2',layout:'start',asc:3.5,desc:3.5}},
   {n:'Fraktur capitals O–U',d:'Elephant-trunk capitals in two columns.',o:{style:'fraktur',content:'upper3',layout:'start',asc:3.5,desc:3.5}},
   {n:'Fraktur capitals V–Z, Ä Ö Ü',d:'The last capitals and umlauts.',o:{style:'fraktur',content:'upper4',layout:'start',asc:3.5,desc:3.5}},
-  {n:'Textura capitals A–G',d:'Heavy Textura versals.',o:{content:'upper1',layout:'start'}},
-  {n:'Ligatures & long ſ',d:'ch, ck, tz, ſt, ß: the joins that make Fraktur look right.',o:{style:'fraktur',content:'ligatures',layout:'start',asc:3.5,desc:3.5}},
+  {n:'Textura capitals A–G',d:'Compressed capitals with straight stems.',o:{content:'upper1',layout:'start'}},
+  {n:'Ligatures & long ſ',d:'ch, ck, tz, ſt, ß: the joins that make Fraktur look right.',o:{style:'fraktur',content:'ligatures',layout:'start',nib:2.4,asc:3.5,desc:3.5}},
   {n:'Fraktur words',d:'Alternating model and copy rows.',o:{style:'fraktur',content:'words',layout:'alt',asc:3.5,desc:3.5}},
   {n:'Pangram sheet',d:'Every letter of the alphabet in running text.',o:{style:'fraktur',content:'pangram',layout:'alt',nib:2.4,asc:3.5,desc:3.5}},
-  {n:'Schwabacher a–g',d:'Broad, round Gothic at 35°.',o:{style:'schwabacher',content:'lower1',layout:'start',angle:35}},
-  {n:'Rotunda a–g',d:'Rounder southern Gothic at 30°, lower x-height.',o:{style:'rotunda',content:'lower1',layout:'start',angle:30,xh:4.5,asc:2.5,desc:2.5}},
-  {n:'Numerals',d:'Old-style Gothic figures.',o:{content:'digits',layout:'start'}},
-  {n:'Blank: 3.8 mm',d:'Guides only, for Pilot Parallel 3.8 or Brause 3 mm.',o:{content:'blank'}},
+  {n:'Schwabacher proportions a–g',d:'Broad letters at 35°, modelled in Grenze Gotisch.',o:{style:'schwabacher',content:'lower1',layout:'start',angle:35}},
+  {n:'Rotunda proportions a–g',d:'Flatter 30° pen and a lower x-height, modelled in Texturina.',o:{style:'rotunda',content:'lower1',layout:'start',angle:30,xh:4.5,asc:2.5,desc:2.5}},
+  {n:'Numerals',d:'The figures 0–9 in Textura.',o:{content:'digits',layout:'start'}},
+  {n:'Blank: 3.8 mm',d:'Guides only, for a 3.8 mm nib such as the Pilot Parallel.',o:{content:'blank'}},
   {n:'Blank: 2.4 mm',d:'Smaller writing, more rows per page.',o:{content:'blank',nib:2.4}},
   {n:'Blank: 6.0 mm landscape',d:'Large display practice for 6 mm nibs and automatic pens.',o:{content:'blank',nib:6,page:'a4l'}},
-  {n:'Blank: Fraktur slant 8°',d:'Slant lines for the slanted Fraktur style.',o:{style:'fruktur',content:'blank',slant:8,asc:3.5,desc:3.5}},
+  {n:'Blank: Fraktur slant 8°',d:'Slant lines for the slanted display style.',o:{style:'fruktur',content:'blank',slant:8,asc:3.5,desc:3.5}},
 ];
 function psOpts(o){ const sty=PS_STYLES[o.style||'textura']; return Object.assign({},PS_DEF,{angle:sty.angle,xh:sty.xh,asc:sty.asc,desc:sty.desc,slant:sty.slant},o); }
 function buildPractice(){
-  const nibOpts=[['1.5','1.5 mm'],['2','2 mm (Brause 2)'],['2.4','2.4 mm'],['3','3 mm (Brause 3)'],['3.8','3.8 mm'],['5','5 mm (Brause 5)'],['6','6 mm'],['10','10 mm (automatic pen)']];
+  const nibOpts=[['1.5','1.5 mm'],['2','2 mm (Brause 2)'],['2.4','2.4 mm'],['3','3 mm (Brause 3)'],['3.8','3.8 mm'],['4.5','4.5 mm'],['5','5 mm (Brause 5)'],['6','6 mm'],['10','10 mm (automatic pen)']];
   $('#psForm').innerHTML=`
-    <div class="row two"><label>Style</label><select data-p="style">${Object.entries(PS_STYLES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></div>
-    <div class="row two"><label>Exercise</label><select data-p="content">${PS_CONTENT.map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
-    <div data-pshow="custom"><textarea data-p="custom" style="min-height:70px"></textarea></div>
-    <div class="row two"><label>Layout</label><div class="seg" data-pseg="layout"><button data-v="full">Full rows</button><button data-v="alt">Model + copy</button><button data-v="start">Row start</button></div></div>
-    <div class="row two"><label>Paper</label><select data-p="page"><option value="a4p">A4 portrait</option><option value="a4l">A4 landscape</option><option value="a5p">A5 portrait</option><option value="letp">US Letter portrait</option><option value="letl">US Letter landscape</option></select></div>
-    <div class="row two"><label>Nib width</label><select data-p="nib">${nibOpts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
-    <div class="row"><label>Pen angle</label><input type="range" data-p="angle" min="0" max="70" step="1"><output data-po="angle">°</output></div>
-    <div class="row"><label>x-height</label><input type="range" data-p="xh" min="3" max="8" step=".5"><output data-po="xh"> nw</output></div>
-    <div class="row"><label>Ascender</label><input type="range" data-p="asc" min="0" max="6" step=".5"><output data-po="asc"> nw</output></div>
-    <div class="row"><label>Descender</label><input type="range" data-p="desc" min="0" max="6" step=".5"><output data-po="desc"> nw</output></div>
-    <div class="row"><label>Row gap</label><input type="range" data-p="gap" min="0" max="5" step=".5"><output data-po="gap"> nw</output></div>
-    <div class="row"><label>Slant lines</label><input type="range" data-p="slant" min="0" max="20" step="1"><output data-po="slant">°</output></div>
-    <div class="row two"><label>Trace colour</label><div class="colorrow"><input type="color" data-p="trace"><button class="sw" style="background:#b8b2a7" data-pc="trace" data-c="#b8b2a7"></button><button class="sw" style="background:#d8d3ca" data-pc="trace" data-c="#d8d3ca"></button><button class="sw" style="background:#e3b7a9" data-pc="trace" data-c="#e3b7a9"></button></div></div>
-    <div class="row two"><label>Guide colour</label><div class="colorrow"><input type="color" data-p="gcolor"><button class="sw" style="background:#5b85c2" data-pc="gcolor" data-c="#5b85c2"></button><button class="sw" style="background:#9e1b1b" data-pc="gcolor" data-c="#9e1b1b"></button><button class="sw" style="background:#9a9a9a" data-pc="gcolor" data-c="#9a9a9a"></button></div></div>
-    <p class="hint">Grey models are printed for tracing. "Row start" places a few models at the start of each row and leaves the rest for copying. Choosing a style also sets its usual angle and proportions.</p>`;
+    <div class="row two"><label>Style</label><select aria-label="Style" data-p="style">${Object.entries(PS_STYLES).map(([k,v])=>`<option value="${k}">${v.label}</option>`).join('')}</select></div>
+    <div class="row two"><label>Exercise</label><select aria-label="Exercise" data-p="content">${PS_CONTENT.map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></div>
+    <div data-pshow="custom"><textarea aria-label="Your own text" data-p="custom" style="min-height:70px"></textarea></div>
+    <div class="row two"><label>Layout</label><div class="seg" role="group" aria-label="Layout" data-pseg="layout"><button data-v="full">Full rows</button><button data-v="alt">Model + copy</button><button data-v="start">Row start</button></div></div>
+    <div class="row two"><label>Paper</label><select aria-label="Paper" data-p="page"><option value="a4p">A4 portrait</option><option value="a4l">A4 landscape</option><option value="a5p">A5 portrait</option><option value="letp">US Letter portrait</option><option value="letl">US Letter landscape</option></select></div>
+    <div class="row two"><label>Nib width</label><select aria-label="Nib width" data-p="nib">${nibOpts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
+    <div class="row"><label>Pen angle</label><input type="range" aria-label="Pen angle" data-p="angle" min="0" max="70" step="1"><output data-po="angle">°</output></div>
+    <div class="row"><label>x-height</label><input type="range" aria-label="x-height" data-p="xh" min="3" max="8" step=".5"><output data-po="xh"> nw</output></div>
+    <div class="row"><label>Ascender</label><input type="range" aria-label="Ascender" data-p="asc" min="0" max="6" step=".5"><output data-po="asc"> nw</output></div>
+    <div class="row"><label>Descender</label><input type="range" aria-label="Descender" data-p="desc" min="0" max="6" step=".5"><output data-po="desc"> nw</output></div>
+    <div class="row"><label>Row gap</label><input type="range" aria-label="Row gap" data-p="gap" min="0" max="5" step=".5"><output data-po="gap"> nw</output></div>
+    <div class="row"><label>Slant lines</label><input type="range" aria-label="Slant lines" data-p="slant" min="0" max="20" step="1"><output data-po="slant">°</output></div>
+    <div class="row two"><label>Trace colour</label><div class="colorrow"><input type="color" aria-label="Trace colour" data-p="trace"><button class="sw" aria-label="Trace colour #b8b2a7" style="background:#b8b2a7" data-pc="trace" data-c="#b8b2a7"></button><button class="sw" aria-label="Trace colour #d8d3ca" style="background:#d8d3ca" data-pc="trace" data-c="#d8d3ca"></button><button class="sw" aria-label="Trace colour #e3b7a9" style="background:#e3b7a9" data-pc="trace" data-c="#e3b7a9"></button></div></div>
+    <div class="row two"><label>Guide colour</label><div class="colorrow"><input type="color" aria-label="Guide colour" data-p="gcolor"><button class="sw" aria-label="Guide colour #5b85c2" style="background:#5b85c2" data-pc="gcolor" data-c="#5b85c2"></button><button class="sw" aria-label="Guide colour #9e1b1b" style="background:#9e1b1b" data-pc="gcolor" data-c="#9e1b1b"></button><button class="sw" aria-label="Guide colour #9a9a9a" style="background:#9a9a9a" data-pc="gcolor" data-c="#9a9a9a"></button></div></div>
+    <p class="hint">Grey models are printed for tracing. "Row start" places a few models at the start of each row and leaves the rest for copying. Choosing a style also sets its usual angle and proportions.</p><p class="hint" id="psNote"></p>`;
   const f=$('#psForm');
   const upd=(commitIt)=>{ psRefresh(); psPreview(); try{localStorage.setItem('frakturart-ps',JSON.stringify(PS));}catch(e){} };
   f.addEventListener('input',e=>{ const k=e.target.dataset.p; if(!k) return; let v=e.target.value; if(['angle','xh','asc','desc','gap','slant','nib'].includes(k)) v=parseFloat(v); PS[k]=v;
@@ -1283,16 +1451,17 @@ function buildPractice(){
   $('#psPng').onclick=()=>exportPNG(psState(PS),300/96,'practice-sheet');
   $('#psSvg').onclick=()=>exportSVG(true,psState(PS),'practice-sheet');
   $('#psGrid').innerHTML=PS_PRESETS.map((p,i)=>{ const st=psState(psOpts(p.o)); const {defs,body}=buildSVG(st,{uid:'p'+i,export:true});
-    return `<div class="card"><div class="thumb"><svg viewBox="0 0 ${st.page.w} ${st.page.h}" style="${st.page.w>=st.page.h?'width:100%;height:auto':'height:100%;width:auto'}"><defs>${defs}</defs>${body}</svg></div><div class="cb"><div class="ct">${p.n}</div><div class="cd">${p.d}</div><div class="btns" style="margin:0"><button class="btn dark sm" data-ps="${i}">Customise</button><button class="btn sm" data-pspdf="${i}">PDF</button></div></div></div>`; }).join('');
+    return `<div class="card"><div class="thumb"><svg viewBox="0 0 ${st.page.w} ${st.page.h}" style="${st.page.w>=st.page.h?'width:100%;height:auto':'height:100%;width:auto'}"><defs>${defs}</defs>${body}</svg></div><div class="cb"><div class="ct">${p.n}</div><div class="cd">${p.d}</div><div class="btns"><button class="btn dark sm" data-ps="${i}">Customise</button><button class="btn sm" data-pspdf="${i}">PDF</button></div></div></div>`; }).join('');
   psRefresh(); psPreview();
 }
+const PS_NOTES={rotunda:'No free Rotunda font is included, so the letters are modelled in Texturina on Rotunda proportions. Compare with a manuscript as you practise.',schwabacher:'No free Schwabacher font is included, so the letters are modelled in Grenze Gotisch on Schwabacher proportions.',textura:'The letters are modelled in Pirata One, a simplified Textura.'};
 function psRefresh(){
   for(const el of $$('[data-p]',$('#psForm'))){ if(document.activeElement!==el||el.type==='range') el.value=PS[el.dataset.p]; }
   for(const o of $$('[data-po]')) o.textContent=PS[o.dataset.po]+(o.textContent.match(/[°]| nw/)||[''])[0];
-  for(const sg of $$('[data-pseg]')) for(const b of sg.children) b.classList.toggle('on',b.dataset.v===PS[sg.dataset.pseg]);
+  for(const sg of $$('[data-pseg]')) for(const b of sg.children){ b.classList.toggle('on',b.dataset.v===PS[sg.dataset.pseg]); b.setAttribute('aria-pressed',b.dataset.v===PS[sg.dataset.pseg]); }
   for(const d of $$('[data-pshow]')) d.style.display=PS.content===d.dataset.pshow?'':'none';
 }
-function psPreview(){ const st=psState(PS); const {defs,body}=buildSVG(st,{uid:'pv',export:true});
+function psPreview(){ const st=psState(PS); const cut=st.cut||0; $('#psNote').textContent=(st.wide?'A word is wider than this page. Choose a smaller nib or landscape paper. ':'')+(cut?`${cut} row${cut===1?' does':'s do'} not fit on this page. Choose a smaller nib to see them all. `:'')+(PS_NOTES[PS.style]||''); const {defs,body}=buildSVG(st,{uid:'pv',export:true});
   $('#psPrev').innerHTML=`<svg viewBox="0 0 ${st.page.w} ${st.page.h}" style="${st.page.w>=st.page.h?'width:100%;height:auto':'height:100%;width:auto'}"><defs>${defs}</defs>${body}</svg>`; }
 
 /* ============================================================
@@ -1323,10 +1492,9 @@ function cArea(p){ return Math.abs(CL.Clipper.Area(p))/(SC*SC); }
 
 const LPC=new Map();
 function itemPolys(it){
-  const key=JSON.stringify([it.text,it.font,it.size,it.x,it.y,it.rot,it.sx,it.skew,it.ls]); if(LPC.has(key)) return LPC.get(key);
+  const key=JSON.stringify([it.text,it.font,it.size,it.x,it.y,it.rot,it.sx,it.skew,it.ls,it.longs]); if(LPC.has(key)) return LPC.get(key);
   const F=getF(it.font), txt=it.text||' ';
-  const p=F.font.getPath(txt,0,0,it.size,{kerning:true,features:{liga:true,rlig:true},letterSpacing:(it.ls||0)/it.size});
-  const C=flattenCmds(p.commands); let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
+  const C=shape(F,it.longs&&F.hasLongS?convertLongS(txt,true):txt,it.size,{ls:it.ls||0}).glyphs.flatMap(({g,gx})=>flattenCmds(g.getPath(gx,0,it.size).commands)); let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;
   for(const c of C) for(const [x,y] of c){ x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y); }
   const cx=(x1+x2)/2, cy=(y1+y2)/2, a=(it.rot||0)*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a), sk=Math.tan((it.skew||0)*Math.PI/180);
   const paths=C.map(c=>c.map(([x,y])=>{ let X=x-cx,Y=y-cy; X-=Y*sk; X*=(it.sx||1); return {X:Math.round((it.x+X*ca-Y*sa)*SC),Y:Math.round((it.y+X*sa+Y*ca)*SC)}; }));
@@ -1363,7 +1531,7 @@ function fitLogo(L){
   for(const it of L.items){ it.x=Math.round(tx+(it.x-cx)*f); it.y=Math.round(ty+(it.y-cy)*f); it.size=Math.round(it.size*f); it.ls=(it.ls||0)*f; }
   L.weaves=[];
 }
-function newItem(o){ return Object.assign({text:'A',font:'maguntia',size:520,x:500,y:500,rot:0,sx:1,skew:0,ls:0,color:'#16130f',fill:'ink'},o); }
+function newItem(o){ return Object.assign({text:'A',font:'maguntia',size:520,x:500,y:500,rot:0,sx:1,skew:0,ls:0,longs:true,color:'#16130f',fill:'ink'},o); }
 function logoDefault(){ return {w:1000,h:1000,bg:'#f4ecdb',transparent:false,gap:9,weaveScale:1,weaves:[],
   contour:{mode:'none',w:14,t:6,color:'#9e1b1b'},
   badge:{shape:'none',size:.92,fill:'#16130f',stroke:'#b08a2e',sw:6,double:true},
@@ -1382,10 +1550,16 @@ const LOGO_PRESETS=[
   {n:'Ampersand monogram',make(){ const L=logoDefault(); L.bg='#ffffff'; L.badge={shape:'circle',size:.9,fill:'none',stroke:'#16130f',sw:4,double:true};
     L.items=[newItem({text:'L',font:'fruktur',size:420,x:410,y:480}),newItem({text:'&',font:'maguntia',size:380,x:515,y:520,color:'#b08a2e'}),newItem({text:'J',font:'fruktur',size:420,x:610,y:490})]; return L; }},
 ];
-let LG; try{ const s=localStorage.getItem('frakturart-logo'); LG=s?JSON.parse(s):null; }catch(e){}
+function fixLogo(L){
+  const d=logoDefault(), o=like(d,Object.assign({},L,{items:[],weaves:[]})); if(L.badge&&L.badge.fill==='none') o.badge.fill='none';
+  o.items=L.items.map(it=>like(newItem({longs:false}),it)); o.weaves=(L.weaves||[]).map(w=>like({x:0,y:0,r:20,top:0},w)); return o;
+}
+let LG; try{ const s=localStorage.getItem('frakturart-logo'); LG=s?fixLogo(JSON.parse(s)):null; }catch(e){}
 if(!LG||!Array.isArray(LG.items)){ try{ LG=LOGO_PRESETS[0].make(); fitLogo(LG); autoWeave(LG); }catch(e){ console.error('logo init',e); LG=logoDefault(); } }
 let lsel=0, lmode='move', lzoom=.6, lgDrag=null; const lhist={stack:[],i:-1};
-function lcommit(){ const s=JSON.stringify(LG); if(lhist.stack[lhist.i]===s) return; lhist.stack=lhist.stack.slice(0,lhist.i+1); lhist.stack.push(s); if(lhist.stack.length>80) lhist.stack.shift(); lhist.i=lhist.stack.length-1; try{localStorage.setItem('frakturart-logo',s);}catch(e){} }
+function lcommit(){ const s=JSON.stringify(LG); if(lhist.stack[lhist.i]===s) return; lhist.stack=lhist.stack.slice(0,lhist.i+1); lhist.stack.push(s); if(lhist.stack.length>80) lhist.stack.shift(); lhist.i=lhist.stack.length-1; lsave(); }
+function lsave(){ try{localStorage.setItem('frakturart-logo',lhist.stack[lhist.i]);}catch(e){} }
+function lstep(d){ const i=lhist.i+d; if(i<0||i>=lhist.stack.length) return; lhist.i=i; lsave(); LG=JSON.parse(lhist.stack[i]); lsel=Math.max(0,Math.min(lsel,LG.items.length-1)); lrefresh(); lrenderNow(); }
 function badgeSVG(L){
   const b=L.badge; if(b.shape==='none') return ''; const W=L.w,H=L.h,cx=W/2,cy=H/2,R=b.size*Math.min(W,H)/2;
   const shape=(r)=>{ switch(b.shape){
@@ -1403,8 +1577,8 @@ function badgeSVG(L){
 function ringSVG(L){
   const g=L.ring; if(!g.top&&!g.bottom) return ''; const F=getF(g.font), s=g.size/F.upm, cx=L.w/2, cy=L.h/2, R=g.r*Math.min(L.w,L.h)/2, capH=F.capH*g.size;
   let out=`<g fill="${g.color}">`;
-  const place=(text,top)=>{ if(!text) return; const t=F.hasLongS?longS(text):text, G=[]; const adv=F.font.forEachGlyph(t,0,0,g.size,{kerning:true,features:{liga:true,rlig:true}},(gl,gx)=>G.push({gl,gx}));
-    const rr= top? R : R+capH; for(const {gl,gx} of G){ const d=gd(F,gl); if(!d) continue; const a=gl.advanceWidth*s, m=gx+a/2-adv/2;
+  const place=(text,top)=>{ if(!text) return; const {glyphs:G,adv}=shape(F,F.hasLongS?convertLongS(text,true):text,g.size);
+    const rr= top? R : R+capH; for(const {g:gl,gx} of G){ const d=gd(F,gl); if(!d) continue; const a=gl.advanceWidth*s, m=gx+a/2-adv/2;
       const th= top? -Math.PI/2+m/rr : Math.PI/2-m/rr; const px=cx+rr*Math.cos(th), py=cy+rr*Math.sin(th), rot=top? th*180/Math.PI+90 : th*180/Math.PI-90;
       out+=`<path transform="translate(${r1(px)} ${r1(py)}) rotate(${r3(rot)}) translate(${r1(-a/2)} 0) scale(${r3(s)})" d="${d}"/>`; } };
   place(g.top,true); place(g.bottom,false); return out+'</g>';
@@ -1431,13 +1605,13 @@ function lrenderNow(){
   const {defs,body}=logoSVG(LG,{uid:'lv',ui:true});
   lview.setAttribute('viewBox',`0 0 ${LG.w} ${LG.h}`); lview.style.width=LG.w*lzoom+'px'; lview.style.height=LG.h*lzoom+'px';
   let ov=''; const k=1/lzoom, G=logoGeo(LG);
-  if(lmode==='move' && G.P[lsel] && G.P[lsel].length){ const bb=cBBox(G.P[lsel]); ov+=`<rect x="${bb.x}" y="${bb.y}" width="${bb.w}" height="${bb.h}" fill="none" stroke="#9e1b1b" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/>`; }
-  if(lmode==='weave') for(const w of LG.weaves) ov+=`<circle cx="${w.x}" cy="${w.y}" r="${w.r*LG.weaveScale}" fill="rgba(158,27,27,.06)" stroke="#9e1b1b" stroke-width="${1.3*k}" stroke-dasharray="${4*k} ${3*k}"/><circle cx="${w.x}" cy="${w.y}" r="${3*k}" fill="#9e1b1b"/>`;
+  if(lmode==='move' && G.P[lsel] && G.P[lsel].length){ const bb=cBBox(G.P[lsel]); ov+=`<rect x="${bb.x}" y="${bb.y}" width="${bb.w}" height="${bb.h}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="${3*k}"/><rect x="${bb.x}" y="${bb.y}" width="${bb.w}" height="${bb.h}" fill="none" stroke="#23438e" stroke-width="${1.2*k}" stroke-dasharray="${5*k} ${4*k}"/>`; }
+  if(lmode==='weave') for(const w of LG.weaves) ov+=`<circle cx="${w.x}" cy="${w.y}" r="${w.r*LG.weaveScale}" fill="rgba(35,67,142,.06)" stroke="#23438e" stroke-width="${1.3*k}" stroke-dasharray="${4*k} ${3*k}"/><circle cx="${w.x}" cy="${w.y}" r="${3*k}" fill="#23438e"/>`;
   lview.innerHTML=`<defs>${defs}</defs>${body}<g pointer-events="none">${ov}</g>`;
   $('#lzoomv').textContent=Math.round(lzoom*100)+'%';
   $('#lgStatus').textContent= lmode==='weave' ? `Weave: click where two letters cross to swap which one lies on top. Click a marked crossing again to undo it. ${LG.weaves.length} crossing${LG.weaves.length===1?'':'s'} woven.` : 'Move: drag letters to overlap them. Overlapping letters are separated by the gap automatically.';
 }
-function lfit(){ const st=$('#lgStage'); lzoom=Math.max(.05,Math.min(3,Math.min((st.clientWidth-80)/LG.w,(st.clientHeight-80)/LG.h))); lrenderNow(); }
+function lfit(){ lzoomed=false; const st=$('#lgStage'); lzoom=Math.max(.05,Math.min(3,Math.min((st.clientWidth-80)/LG.w,(st.clientHeight-80)/LG.h))); lrenderNow(); }
 lview.addEventListener('pointerdown',e=>{
   if(e.button!==0) return; const [x,y]=svgPt(e,lview); const G=logoGeo(LG);
   if(lmode==='move'){
@@ -1463,22 +1637,23 @@ lview.addEventListener('pointerup',lend); lview.addEventListener('pointercancel'
 function lget(path){ const [r,...rest]=path.split('.'); let o= r==='i'? LG.items[lsel] : LG; for(const k of (r==='i'?rest:[r,...rest])){ if(o==null) return undefined; o=o[k]; } return o; }
 function lset(path,v){ const [r,...rest]=path.split('.'); let o= r==='i'? LG.items[lsel] : LG; const ks=r==='i'?rest:[r,...rest]; for(let i=0;i<ks.length-1;i++) o=o[ks[i]]; o[ks[ks.length-1]]=v; }
 function buildLogoPanel(){
-  const R=(label,key,min,max,step=1,fmt='')=>`<div class="row"><label>${label}</label><input type="range" data-l="${key}" min="${min}" max="${max}" step="${step}"><output data-lo="${key}" data-f="${fmt}"></output></div>`;
-  const C=(label,key)=>`<div class="row two"><label>${label}</label><div class="colorrow"><input type="color" data-l="${key}">${INKS.map(([n,c])=>`<button class="sw" title="${n}" style="background:${c}" data-lsw="${key}" data-c="${c}"></button>`).join('')}</div></div>`;
-  const Sel=(label,key,opts)=>`<div class="row two"><label>${label}</label><select data-l="${key}">${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
-  const Seg=(label,key,opts)=>`<div class="row two"><label>${label}</label><div class="seg" data-lseg="${key}">${opts.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  const R=(label,key,min,max,step=1,fmt='')=>`<div class="row"><label>${label}</label><input type="range" aria-label="${label}" data-l="${key}" min="${min}" max="${max}" step="${step}"><output data-lo="${key}" data-f="${fmt}"></output></div>`;
+  const C=(label,key)=>`<div class="row two"><label>${label}</label><div class="colorrow"><input type="color" aria-label="${label}" data-l="${key}">${INKS.map(([n,c])=>`<button class="sw" title="${n}" aria-label="${label}: ${n}" style="background:${c}" data-lsw="${key}" data-c="${c}"></button>`).join('')}</div></div>`;
+  const Sel=(label,key,opts)=>`<div class="row two"><label>${label}</label><select aria-label="${label}" data-l="${key}">${opts.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('')}</select></div>`;
+  const Seg=(label,key,opts)=>`<div class="row two"><label>${label}</label><div class="seg" role="group" aria-label="${label}" data-lseg="${key}">${opts.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div></div>`;
   $('#lgPanel').innerHTML=`
   <details class="sec" open><summary>Presets</summary><div class="secbody"><div class="btns">${LOGO_PRESETS.map((p,i)=>`<button class="btn sm" data-lp="${i}">${p.n}</button>`).join('')}</div></div></details>
   <details class="sec" open><summary>Letters</summary><div class="secbody">
     <div class="blist" id="lgList"></div>
-    <div class="btns"><button class="btn sm dark" id="lgAdd">+ Add letter</button><button class="btn sm" id="lgDup">Duplicate</button><button class="btn sm" id="lgDel">Delete</button><button class="btn sm" id="lgUp" title="Bring forward">↑</button><button class="btn sm" id="lgDown" title="Send backward">↓</button><button class="btn sm" id="lgFit" title="Centre the letters and scale them to fit the canvas or badge">Centre &amp; fit</button></div>
+    <div class="btns"><button class="btn sm dark" id="lgAdd">Add letter</button><button class="btn sm" id="lgDup">Duplicate</button><button class="btn sm" id="lgDel">Delete</button><button class="btn sm" id="lgUp" title="Bring forward" aria-label="Bring forward"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg></button><button class="btn sm" id="lgDown" title="Send backward" aria-label="Send backward"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></button><button class="btn sm" id="lgFit" title="Centre the letters and scale them to fit the canvas or badge">Centre &amp; fit</button></div>
     <div id="lgItem">
-    <div class="row two"><label>Letters</label><input type="text" data-l="i.text" maxlength="40"></div>
+    <div class="row two"><label>Letters</label><input type="text" aria-label="Letters" data-l="i.text" maxlength="40"></div>
     ${Sel('Font','i.font',FONT_META.map(m=>[m.id,m.name+' — '+m.cls]))}
     ${R('Size','i.size',40,1400,1,'px')}${R('X','i.x',-200,'lw',1,'px')}${R('Y','i.y',-200,'lh',1,'px')}
     ${R('Rotation','i.rot',-180,180,.5,'°')}${R('Stretch','i.sx',.4,2.2,.01,'×')}${R('Slant','i.skew',-30,30,.5,'°')}${R('Letter spacing','i.ls',-80,200,1,'px')}
     ${Seg('Fill','i.fill',[['ink','Colour'],['gold','Gold'],['none','Outline']])}
     ${C('Colour','i.color')}
+    <label class="chk"><input type="checkbox" data-l="i.longs"> Automatic long ſ</label>
     </div></div></details>
   <details class="sec" open><summary>Interlace &amp; weave</summary><div class="secbody">
     <p class="hint">Overlapping letters are cut apart by a gap, so they read as lying on top of each other. <b>Weave</b> mode swaps over and under at single crossings for a woven monogram.</p>
@@ -1494,8 +1669,8 @@ function buildLogoPanel(){
     ${R('Size','badge.size',.3,1,.01)}${C('Fill','badge.fill')}<label class="chk"><input type="checkbox" id="lgNoFill"> No fill</label>${C('Border','badge.stroke')}${R('Border weight','badge.sw',0,40,.5,'px')}
     <label class="chk"><input type="checkbox" data-l="badge.double"> Inner second border</label>
     <div class="sub">Text around the circle</div>
-    <div class="row two"><label>Top</label><input type="text" data-l="ring.top"></div>
-    <div class="row two"><label>Bottom</label><input type="text" data-l="ring.bottom"></div>
+    <div class="row two"><label>Top</label><input type="text" aria-label="Top" data-l="ring.top"></div>
+    <div class="row two"><label>Bottom</label><input type="text" aria-label="Bottom" data-l="ring.bottom"></div>
     ${Sel('Font','ring.font',FONT_META.map(m=>[m.id,m.name]))}${R('Size','ring.size',12,200,1,'px')}${R('Radius','ring.r',.2,1,.01)}${C('Colour','ring.color')}
   </div></details>
   <details class="sec"><summary>Canvas</summary><div class="secbody">
@@ -1503,7 +1678,7 @@ function buildLogoPanel(){
     ${C('Background','bg')}<label class="chk"><input type="checkbox" data-l="transparent"> Transparent background</label>
   </div></details>
   <details class="sec" open><summary>Export</summary><div class="secbody">
-    <div class="row two"><label>PNG size</label><select id="lgScale"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></div>
+    <div class="row two"><label>PNG size</label><select id="lgScale" aria-label="PNG size"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option><option value="8">8×</option></select></div>
     <div class="btns"><button class="btn dark" id="lgPng">Download PNG</button><button class="btn" id="lgSvg">Download SVG</button></div>
     <div class="btns"><button class="btn sm" id="lgCopy">Copy SVG</button></div>
     <p class="hint">The SVG holds real cut-out outlines with no masks or filters, so it works in Affinity and Illustrator and on cutters, engravers and embroidery software.</p>
@@ -1511,7 +1686,7 @@ function buildLogoPanel(){
   const p=$('#lgPanel');
   p.addEventListener('input',e=>{ const k=e.target.dataset.l; if(!k) return; let v=e.target.type==='checkbox'?e.target.checked:e.target.type==='range'?parseFloat(e.target.value):e.target.value;
     if(k==='fmt'){ const [w,h]=v.split('x').map(Number); const fx=w/LG.w, fy=h/LG.h, f=Math.min(fx,fy); LG.items.forEach(it=>{it.x*=fx;it.y*=fy;it.size*=f;}); LG.weaves=[]; LG.w=w; LG.h=h; lfit(); lrefresh(); lcommit(); return; }
-    if(k==='i.text'||k==='i.font'||k==='i.size'||k==='i.rot'||k==='i.sx'||k==='i.skew'||k==='i.ls'||k==='gap') { if(LG.weaves.length && k!=='gap'){ LG.weaves=[]; } }
+    if(k==='i.text'||k==='i.font'||k==='i.size'||k==='i.rot'||k==='i.sx'||k==='i.skew'||k==='i.ls'||k==='i.x'||k==='i.y'||k==='i.longs'||k==='gap') { if(LG.weaves.length && k!=='gap'){ LG.weaves=[]; } }
     lset(k,v); lrefresh(); lrender(); });
   p.addEventListener('change',e=>{ if(e.target.dataset.l||e.target.id==='lgNoFill') lcommit(); });
   p.addEventListener('click',e=>{ const b=e.target.closest('button,[data-li]'); if(!b) return;
@@ -1529,13 +1704,12 @@ function buildLogoPanel(){
   $('#lgAuto').onclick=()=>{ const n=autoWeave(LG); lrenderNow(); lcommit(); toast(n?`${n} crossing${n===1?'':'s'} woven. Switch to Weave mode to fine-tune.`:'No crossings found. Move the letters so they overlap.'); };
   $('#lgFit').onclick=()=>{ const had=LG.weaves.length; fitLogo(LG); if(had) autoWeave(LG); lrefresh(); lrenderNow(); lcommit(); };
   $('#lgClearW').onclick=()=>{ LG.weaves=[]; lrenderNow(); lcommit(); };
-  const doPng=async()=>{ const k=capScale(+$('#lgScale').value,LG.w,LG.h), pw=Math.round(LG.w*k), ph=Math.round(LG.h*k); try{ const c=await rasterize(logoDoc(LG,{uid:'lx',pxW:pw,pxH:ph}),pw,ph,false); c.toBlob(b=>download(b,`frakturart-logo-${pw}x${ph}-${stamp()}.png`),'image/png'); }catch(e){ toast('Rendering failed'); } };
+  const doPng=async()=>{ const k=capScale(+$('#lgScale').value,LG.w,LG.h), pw=Math.round(LG.w*k), ph=Math.round(LG.h*k); try{ const c=await rasterize(logoDoc(LG,{uid:'lx',pxW:pw,pxH:ph}),pw,ph,false); c.toBlob(b=>b?download(b,`frakturart-logo-${pw}x${ph}-${stamp()}.png`):toast('PNG too large for this browser. Choose a smaller size.'),'image/png'); }catch(e){ toast('Rendering failed. Choose a smaller size.'); } };
   $('#lgPng').onclick=doPng; $('#lgSvg').onclick=()=>download(new Blob([logoDoc(LG,{uid:'lx'})],{type:'image/svg+xml'}),`frakturart-logo-${stamp()}.svg`);
   $('#lgCopy').onclick=()=>navigator.clipboard.writeText(logoDoc(LG,{uid:'lx'})).then(()=>toast('Logo SVG copied'),()=>toast('Copy failed'));
   $$('#lgToolbar .tool[data-lmode]').forEach(b=>b.onclick=()=>{ lmode=b.dataset.lmode; $$('#lgToolbar .tool[data-lmode]').forEach(x=>x.classList.toggle('on',x===b)); lview.setAttribute('class','view '+(lmode==='weave'?'pen':'select')); lrenderNow(); });
-  $('#lzin').onclick=()=>{lzoom=Math.min(4,lzoom*1.25);lrenderNow();}; $('#lzout').onclick=()=>{lzoom=Math.max(.05,lzoom/1.25);lrenderNow();}; $('#lzfit').onclick=lfit;
-  $('#lundo').onclick=()=>{ if(lhist.i>0){ lhist.i--; LG=JSON.parse(lhist.stack[lhist.i]); lsel=Math.min(lsel,LG.items.length-1); lrefresh(); lrenderNow(); } };
-  $('#lredo').onclick=()=>{ if(lhist.i<lhist.stack.length-1){ lhist.i++; LG=JSON.parse(lhist.stack[lhist.i]); lrefresh(); lrenderNow(); } };
+  $('#lzin').onclick=()=>{lzoomed=true;lzoom=Math.min(4,lzoom*1.25);lrenderNow();}; $('#lzout').onclick=()=>{lzoomed=true;lzoom=Math.max(.05,lzoom/1.25);lrenderNow();}; $('#lzfit').onclick=lfit;
+  $('#lundo').onclick=()=>lstep(-1); $('#lredo').onclick=()=>lstep(1);
   lcommit(); lrefresh();
 }
 function lrefresh(){
@@ -1545,29 +1719,63 @@ function lrefresh(){
     const v= k==='fmt'? `${LG.w}x${LG.h}` : lget(k);
     if(el.type==='checkbox') el.checked=!!v; else if(document.activeElement!==el||el.type==='range') el.value=(el.type==='color'&&v==='none')?'#000000':v; }
   for(const o of $$('[data-lo]')){ const v=lget(o.dataset.lo); if(v!==undefined) o.textContent=(Math.abs(v)<10&&v%1?(+v).toFixed(2):Math.round(v*10)/10)+(o.dataset.f||''); }
-  for(const sg of $$('[data-lseg]')){ const v=String(lget(sg.dataset.lseg)); for(const b of sg.children) b.classList.toggle('on',b.dataset.v===v); }
+  for(const sg of $$('[data-lseg]')){ const v=String(lget(sg.dataset.lseg)); for(const b of sg.children){ b.classList.toggle('on',b.dataset.v===v); b.setAttribute('aria-pressed',b.dataset.v===v); } }
   $('#lgNoFill').checked=LG.badge.fill==='none';
-  $('#lgList').innerHTML=LG.items.map((t,i)=>`<div class="bitem${i===lsel?' on':''}" data-li="${i}"><span class="bt" style="font-family:'FK-${t.font}';font-size:18px">${esc(t.text||' ')}</span><span class="bf">${getF(t.font).meta.name}</span></div>`).join('');
+  $('#lgList').innerHTML=LG.items.map((t,i)=>`<button class="bitem${i===lsel?' on':''}" data-li="${i}"><span class="bt" style="font-family:'FK-${t.font}'">${esc(t.text||' ')}</span><span class="bf">${getF(t.font).meta.name}</span></button>`).join('');
 }
 
 /* ============================================================
    REFERENCES
 ============================================================ */
+/* page titles sit on real writing guides, measured in nib widths from the font itself */
+function ruledTitle(h){
+  const t=h.getAttribute('aria-label')||h.textContent, F=getF('maguntia'), size=innerWidth<620?46:76, k=size/F.upm, x=F.font.charToGlyph('x').getBoundingBox().y2*k, nw=x/5, asc=nw*4, desc=nw*3.2, top=6, xh=top+asc, base=xh+x, H=base+desc+6, X=nw*2+14;
+  const {glyphs}=shape(F,t,size); let g='', L='';
+  for(const {g:gl,gx} of glyphs){ const d=gd(F,gl); if(d) g+=`<path transform="translate(${r1(X+gx)} ${r1(base)}) scale(${Math.round(k*1e5)/1e5})" d="${d}"/>`; }
+  for(const [y,dash] of [[top,1],[xh,0],[base,0],[base+desc,1]]) L+=`<line x1="0" x2="100%" y1="${r1(y)}" y2="${r1(y)}"${dash?' stroke-dasharray="4 5"':''}/>`;
+  for(let i=0;i<5;i++) L+=`<rect x="${r1(i%2?nw:0)}" y="${r1(base-(i+1)*nw)}" width="${r1(nw)}" height="${r1(nw)}" fill="var(--guide)" stroke="none"/>`;
+  h.setAttribute('aria-label',t); h.innerHTML=`<svg height="${r1(H)}" aria-hidden="true"><g stroke="var(--guide)" stroke-width="1">${L}</g><g fill="var(--ink)">${g}</g></svg>`;
+}
+function curve(p0,...segs){ const out=[p0]; let a=p0; for(const c of segs){ if(c.length===2){ out.push(c); a=c; continue; } const [x1,y1,x2,y2,x,y]=c; for(let i=1;i<=24;i++){ const t=i/24,u=1-t; out.push([u*u*u*a[0]+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x, u*u*u*a[1]+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y]); } a=[x,y]; } return out; }
+function buildHistory(){
+  // the o of each family, in nib widths; y up from the baseline is negative
+  const FAM=[
+    {n:'Textura',when:'From the 12th century',a:42,X:5,s:[curve([1.35,-5],[.4,-4.1],[.4,-.9],[1.35,0]),curve([1.35,-5],[2.3,-4.1],[2.3,-.9],[1.35,0])],c:'Broken everywhere: a tall hexagon of straight strokes. The page looks woven, hence the name (Latin <i>textus</i>, “woven”). The formal book hand of the north.'},
+    {n:'Rotunda',when:'From the 13th century',a:30,X:4.5,s:[curve([2.1,-4.5],[.1,-4.3,-.1,-.4,1.9,0]),curve([2.1,-4.5],[4.2,-4.1,4,-.2,1.9,0])],c:'Barely broken: two round bowls. Wide, open and light, the Gothic of Italy and Spain, at home in choir books and early southern printing.'},
+    {n:'Schwabacher',when:'From the 1470s',a:35,X:4.75,s:[curve([1.8,-4.75],[-.1,-3.3,-.1,-1.4,1.9,0]),curve([1.8,-4.75],[4.1,-3.5,4.1,-1.7,1.9,0])],c:'Round on both sides, pointed at top and bottom, like an almond. Broad and lively, it grew out of the everyday Bastarda hands.'},
+    {n:'Fraktur',when:'From 1513',a:38,X:5,s:[curve([1.4,-5],[.4,-4.1],[.4,-.9],[1.3,0]),curve([1.4,-5],[3.5,-4.2,3.4,-1.7,1.3,0])],c:'Both at once: broken on the left, round on the right. With its forked ascenders and swelling capitals it became <i>the</i> German type for four centuries.'},
+  ];
+  $('#famO').innerHTML=FAM.map(f=>{ const nw=20, xs=f.s.flat().map(p=>p[0]), ox=110-(Math.min(...xs)+Math.max(...xs))/2*nw, base=160, xh=base-f.X*nw;
+    let g=`<g stroke="#7f97c9" stroke-width="1"><line x1="0" x2="220" y1="${xh}" y2="${xh}"/><line x1="0" x2="220" y1="${base}" y2="${base}"/></g>`;
+    for(let i=0;i<Math.ceil(f.X);i++){ const h=Math.min(1,f.X-i)*nw; g+=`<rect x="${i%2?18:8}" y="${base-i*nw-h}" width="10" height="${h}" fill="#7f97c9"/>`; }
+    for(const st of f.s) g+=`<path fill="#1a1f2b" d="${strokePath({type:'broad',width:nw,angle:f.a,pressure:0,rough:0,seed:1,pts:samplePoly(st.map(p=>[ox+p[0]*nw,base+p[1]*nw]),1.5)})}"/>`;
+    return `<figure><svg viewBox="0 0 220 205" role="img" aria-label="Lowercase o in ${f.n}">${g}</svg><figcaption><b>${f.n}</b><span class="when">${f.when}, pen at ${f.a}°</span>${f.c}</figcaption></figure>`; }).join('');
+  const A=1100, Z=2000, pc=y=>((y-A)/(Z-A)*100).toFixed(2);
+  const bar=(a,b,l)=>`<div class="bar${l?' late':''}" style="left:${pc(a)}%;width:${(pc(b)-pc(a)).toFixed(2)}%"></div>`;
+  const SP=[['Textura',[[1500,1600,1],[1150,1500]]],['Rotunda',[[1550,1650,1],[1200,1550]]],['Schwabacher',[[1540,1941,1],[1472,1540]]],['Fraktur',[[1941,2000,1],[1513,1941]]]];
+  $('#spans').innerHTML=SP.map(([n,b])=>`<div>${n}</div><div class="trk" role="img" aria-label="${n}: main period about ${b[1][0]} to ${b[1][1]}">${b.map(x=>bar(...x)).join('')}</div>`).join('')+
+    `<div></div><div class="axis" aria-hidden="true">${[1200,1400,1600,1800].map(y=>`<span style="left:${pc(y)}%">${y}</span>`).join('')}</div>`;
+}
+function drawSpecimens(){
+  const t=$('#tryText').value.trim()||'Kunst & Handwerk';
+  for(const el of $$('#fontGrid [data-spec]')) el.innerHTML=glyphSVG(el.dataset.spec,t,64);
+}
 function buildRefs(){
-  $('#fontGrid').innerHTML=FONT_META.map(m=>`<div class="spec"><span class="cls">${m.cls}</span><div class="meta"><b style="color:var(--ink)">${m.name}</b> — ${m.by}</div><div class="sample" style="font-family:'FK-${m.id}'">${FONTS[m.id]&&FONTS[m.id].hasLongS?'Kunſt &amp; Handwerk':'Kunst &amp; Handwerk'}</div><div class="meta">${m.note}<br>Long ſ: ${FONTS[m.id]&&FONTS[m.id].hasLongS?'yes':'no'} · OFL 1.1</div><div class="btns"><button class="btn sm" data-usefont="${m.id}">Use in Studio</button><button class="btn sm" data-abcfont="${m.id}">Alphabet</button></div></div>`).join('');
+  $('#fontGrid').innerHTML=FONT_META.map(m=>`<div class="spec"><div data-spec="${m.id}"></div><div class="meta"><b>${m.name}</b>${m.cls}, ${FONTS[m.id].hasLongS?'with long ſ':'no long ſ'}. ${m.note}<span class="by">${m.by}</span><div class="btns"><button class="btn sm" data-usefont="${m.id}">Use in Studio</button><button class="btn sm" data-abcfont="${m.id}">Show alphabet</button></div></div></div>`).join('');
+  drawSpecimens(); $('#tryText').addEventListener('input',drawSpecimens);
   $('#abcFont').innerHTML=FONT_META.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
   drawAbc('maguntia');
   // primer
-  const nw=16, P=[
-    {cap:'1 · Lozenge (diamond): a short stroke at 90° to the nib edge. Heads and feet of every stem.', strokes:[[[60,62],[70.3,74.3]]]},
-    {cap:'2 · Minim: lozenge head, straight stem, lozenge foot. Write i, then repeat it as a fence.', strokes:[[[54,36],[64,48],[64,96],[74,108]]]},
-    {cap:'3 · n: a minim, then a second stroke that branches from the stem with a hairline and a lozenge.', strokes:[[[40,36],[50,48],[50,96],[60,108]],[[51,50],[64,38],[78,50],[78,96],[88,108]]]},
-    {cap:'4 · o: two strokes that meet in hairlines. The bowl is a hexagon, not a circle.', strokes:[[[66,36],[52,50],[52,94],[66,108]],[[66,36],[80,50],[80,94],[66,108]]]},
+  const nw=14.4, P=[
+    {cap:'Lozenge (diamond): a short stroke at 90° to the nib edge. Heads and feet of every stem.', strokes:[[[60,62],[70.3,74.3]]]},
+    {cap:'Minim: lozenge head, straight stem, lozenge foot. Write i, then repeat it as a fence.', strokes:[[[54,36],[64,48],[64,96],[74,108]]]},
+    {cap:'n: a minim, then a second stroke that branches from the stem with a hairline and a lozenge.', strokes:[[[40,36],[50,48],[50,96],[60,108]],[[51,50],[64,38],[78,50],[78,96],[88,108]]]},
+    {cap:'o: two strokes that meet in hairlines. The bowl is a hexagon, not a circle.', strokes:[[[66,36],[52,50],[52,94],[66,108]],[[66,36],[80,50],[80,94],[66,108]]]},
   ];
   $('#primer').innerHTML=P.map(p=>{
-    let s=`<svg viewBox="0 0 140 140" width="100%"><g stroke="#3d6fb3" stroke-width=".6"><line x1="10" y1="36" x2="130" y2="36" stroke-dasharray="2 2"/><line x1="10" y1="108" x2="130" y2="108"/></g>`;
-    for(let k=0;k<5;k++) s+=`<rect x="${14+(k%2)*6}" y="${108-(k+1)*14.4}" width="6" height="14.4" fill="#3d6fb3" fill-opacity=".45"/>`;
-    p.strokes.forEach((pts,i)=>{ const d=strokePath({type:'broad',width:nw,angle:40,pressure:0,rough:0,seed:1,pts:samplePoly(pts,1)}); s+=`<path d="${d}" fill="${i?'#3a281b':'#16130f'}"/>`; const [x,y]=pts[0]; s+=`<circle cx="${i?x+9:x-9}" cy="${y-7}" r="5.5" fill="#9e1b1b"/><text x="${i?x+9:x-9}" y="${y-5}" font-size="7" text-anchor="middle" fill="#fff" font-family="sans-serif">${i+1}</text>`; });
+    let s=`<svg viewBox="0 0 140 140" width="100%"><g stroke="#7f97c9" stroke-width=".6"><line x1="10" y1="36" x2="130" y2="36" stroke-dasharray="2 2"/><line x1="10" y1="108" x2="130" y2="108"/></g>`;
+    for(let k=0;k<5;k++) s+=`<rect x="${14+(k%2)*6}" y="${108-(k+1)*14.4}" width="6" height="14.4" fill="#7f97c9"/>`;
+    p.strokes.forEach((pts,i)=>{ const d=strokePath({type:'broad',width:nw,angle:40,pressure:0,rough:0,seed:1,pts:samplePoly(pts,1)}); s+=`<path d="${d}" fill="${i?'#23438e':'#1a1f2b'}"/>`; const [x,y]=pts[0]; s+=`<circle cx="${i?x+9:x-9}" cy="${y-7}" r="5.5" fill="#a8201a"/><text x="${i?x+9:x-9}" y="${y-5}" font-size="7" text-anchor="middle" fill="#fff" font-family="sans-serif">${i+1}</text>`; });
     return `<figure>${s}</svg><figcaption>${p.cap}</figcaption></figure>`;
   }).join('');
   const conv=()=>{ $('#convOut').textContent=convertLongS($('#convIn').value); };
@@ -1577,7 +1785,7 @@ function buildRefs(){
 function drawAbc(id){
   $('#abcFont').value=id; const F=FONTS[id];
   const cells=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ...'abcdefghijklmnopqrstuvwxyz', ...'0123456789', 'ä','ö','ü','ß', ...(F.hasLongS?['ſ','ſt','ſſ']:[]),'ch','ck','tz','ff','fi','&'];
-  $('#abc').innerHTML=cells.map(c=>`<div style="font-family:'FK-${id}'">${c}<small>${c}</small></div>`).join('');
+  $('#abc').innerHTML=cells.map(c=>`<div>${glyphSVG(id,c,40)}<small>${esc(c)}</small></div>`).join('');
 }
 
 /* ============================================================
@@ -1594,7 +1802,8 @@ function init(){
   panel.addEventListener('change',e=>{ if(e.target.dataset.k) onCtl(e,true); });
   panel.addEventListener('click',e=>{
     const t=e.target.closest('button,[data-bi]'); if(!t) return;
-    if(t.dataset.bi!==undefined){ sel=+t.dataset.bi; refreshAll(); return; }
+    if(t.dataset.tpl!==undefined){ const n=TEMPLATES[+t.dataset.tpl]; S=fixState(n.make()); sel=0; selStroke=-1; setMode('select'); refreshAll(); fit(); commit(); toast(`${n.n} opened. Undo brings back your previous page.`); return; }
+    if(t.dataset.bi!==undefined){ sel=+t.dataset.bi; selStroke=-1; refreshAll(); return; }
     if(t.dataset.sw){ setP(t.dataset.sw,t.dataset.c); refreshPanel(); render(); commit(); return; }
     if(t.parentElement && t.parentElement.dataset.segk){ let v=t.dataset.v; setP(t.parentElement.dataset.segk,v); refreshPanel(); render(); commit(); return; }
     if(t.dataset.seed){ setP(t.dataset.seed,(Math.random()*900|0)+1); render(); commit(); return; }
@@ -1608,7 +1817,7 @@ function init(){
   $('#downBlock').onclick=()=>{ if(sel>0){ [S.blocks[sel],S.blocks[sel-1]]=[S.blocks[sel-1],S.blocks[sel]]; sel--; refreshAll(); commit(); } };
   $$('#toolbar .tool[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
   $('#undo').onclick=undo; $('#redo').onclick=redo;
-  $('#zin').onclick=()=>{zoom=Math.min(6,zoom*1.25);renderNow();}; $('#zout').onclick=()=>{zoom=Math.max(.05,zoom/1.25);renderNow();}; $('#zfit').onclick=fit;
+  $('#zin').onclick=()=>{zoomed=true;zoom=Math.min(6,zoom*1.25);renderNow();}; $('#zout').onclick=()=>{zoomed=true;zoom=Math.max(.05,zoom/1.25);renderNow();}; $('#zfit').onclick=fit;
   $('#tglGuides').onclick=()=>{ S.guides.show=!S.guides.show; refreshAll(); commit(); };
   $('#clearInk').onclick=()=>{ if(!S.strokes.length) return; S.strokes=[]; selStroke=-1; renderNow(); commit(); toast('Pen strokes cleared. Undo with Ctrl+Z.'); };
   $('#qPng').onclick=()=>exportPNG(); $('#qSvg').onclick=()=>exportSVG(false);
@@ -1621,10 +1830,10 @@ function init(){
   $('#eCopy').onclick=()=>navigator.clipboard.writeText(svgDoc(S,{uid:'fk',clean:true})).then(()=>toast('Clean SVG copied. Paste it into Affinity or Illustrator.'),()=>toast('Copy failed'));
   $('#pSave').onclick=()=>download(new Blob([ser(S)],{type:'application/json'}),`frakturart-project-${stamp()}.json`);
   $('#pLoad').onclick=()=>$('#fileIn').click();
-  $('#fileIn').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ S=fixState(JSON.parse(await f.text())); sel=0; refreshAll(); fit(); commit(); toast('Project opened'); }catch(err){ toast('That file is not a Frakturart project'); } e.target.value=''; };
+  $('#fileIn').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ S=fixState(JSON.parse(await f.text())); sel=0; selStroke=-1; refreshAll(); fit(); commit(); toast('Project opened'); }catch(err){ toast('That file is not a Frakturart project. Choose a .json file saved here.'); } e.target.value=''; };
   $('#pNew').onclick=()=>{ S=defaultState(); sel=0; selStroke=-1; refreshAll(); fit(); commit(); toast('New blank sheet. Undo brings your work back.'); };
   // tabs
-  $$('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  $$('header nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
   document.addEventListener('click',e=>{
     const t=e.target.closest('[data-ps],[data-pspdf],[data-usefont],[data-abcfont]'); if(!t) return;
     if(t.dataset.ps!==undefined){ PS=psOpts(PS_PRESETS[+t.dataset.ps].o); psRefresh(); psPreview(); try{localStorage.setItem('frakturart-ps',JSON.stringify(PS));}catch(e){} window.scrollTo({top:0,behavior:'smooth'}); }
@@ -1635,23 +1844,36 @@ function init(){
   $('#abcFont').onchange=e=>drawAbc(e.target.value);
   // keys
   document.addEventListener('keydown',e=>{
-    const tag=(e.target.tagName||'').toLowerCase(); const typing=tag==='textarea'||(tag==='input'&&!['range','checkbox','color'].includes(e.target.type));
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!typing){ e.preventDefault(); e.shiftKey?redo():undo(); return; }
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'&&!typing){ e.preventDefault(); redo(); return; }
-    if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
-    if((e.key==='Delete'||e.key==='Backspace') && selStroke>=0 && $('#tab-studio').classList.contains('on')){ e.preventDefault(); S.strokes.splice(selStroke,1); selStroke=-1; refreshAll(); commit(); return; }
-    const m={v:'select',p:'pen',e:'eraser',l:'line'}[e.key.toLowerCase()]; if(m && $('#tab-studio').classList.contains('on')) setMode(m);
-    if(['[',']'].includes(e.key) && mode==='pen'){ S.pen.width=Math.max(1,Math.min(120,S.pen.width+(e.key===']'?1:-1))); refreshPanel(); }
+    const tag=(e.target.tagName||'').toLowerCase(), typing=tag==='textarea'||tag==='select'||(tag==='input'&&!['range','checkbox','color'].includes(e.target.type));
+    const on=t=>$('#tab-'+t).classList.contains('on'), key=e.key.toLowerCase();
+    if((e.ctrlKey||e.metaKey)&&!typing&&(key==='z'||key==='y')){ const redoIt=key==='y'||e.shiftKey;
+      if(on('studio')){ e.preventDefault(); redoIt?redo():undo(); } else if(on('logo')){ e.preventDefault(); lstep(redoIt?1:-1); } return; }
+    if(typing||e.ctrlKey||e.metaKey||e.altKey||!on('studio')) return;
+    if(e.key==='Delete'||e.key==='Backspace'){
+      if(selStroke>=0){ e.preventDefault(); S.strokes.splice(selStroke,1); selStroke=-1; refreshAll(); commit(); }
+      else if(mode==='select'&&S.blocks[sel]&&tag!=='input'){ e.preventDefault(); $('#delBlock').click(); toast('Text block deleted. Undo with Ctrl+Z.'); }
+      return; }
+    const nudge={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[key];
+    if(nudge&&mode==='select'&&tag==='body'){ const n=e.shiftKey?10:1, dx=nudge[0]*n, dy=nudge[1]*n, k=S.strokes[selStroke], b=S.blocks[sel];
+      if(k){ if(k.line) k.line=k.line.map((v,i)=>v+(i%2?dy:dx)); else k.pts=k.pts.map(p=>[p[0]+dx,p[1]+dy,p[2]]); invalidate(k); } else if(b){ b.x+=dx; b.y+=dy; } else return;
+      e.preventDefault(); refreshAll(); commit(); return; }
+    const m={v:'select',p:'pen',e:'eraser',l:'line'}[key]; if(m) setMode(m);
+    if((key==='['||key===']')&&(mode==='pen'||mode==='line')){ S.pen.width=Math.max(1,Math.min(120,S.pen.width+(key===']'?1:-1))); refreshAll(); commit(); }
   });
-  $('#stage').addEventListener('wheel',e=>{ if(e.ctrlKey||e.metaKey){ e.preventDefault(); zoom=Math.max(.05,Math.min(6,zoom*(e.deltaY<0?1.1:1/1.1))); renderNow(); } },{passive:false});
-  for(const [name,fn] of [['Practice sheets',buildPractice],['References',buildRefs],['Logo',buildLogoPanel]]){
+  $('#stage').addEventListener('wheel',e=>{ if(e.ctrlKey||e.metaKey){ e.preventDefault(); zoomed=true; zoom=Math.max(.05,Math.min(6,zoom*(e.deltaY<0?1.1:1/1.1))); renderNow(); } },{passive:false});
+  for(const [name,fn] of [['Designs',buildTemplates],['History',buildHistory],['Practice sheets',buildPractice],['References',buildRefs],['Logo',buildLogoPanel]]){
     try{ fn(); }catch(e){ console.error(name,e); if(name==='Logo'){ try{ localStorage.removeItem('frakturart-logo'); }catch(_){} } reportError(`${name} could not load: ${e.message}`); }
   }
+  $$('h1.ruled').forEach(ruledTitle);
+  for(const toc of $$('.toc')){ const hs=$$('h2',toc.parentElement); hs.forEach(h=>h.id=h.textContent.toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,''));
+    toc.innerHTML=hs.map(h=>`<a href="#${h.id}">${esc(h.textContent)}</a>`).join(''); }
+  $$('.toc a').forEach(a=>a.onclick=e=>{ e.preventDefault(); $(a.getAttribute('href')).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}); });
   refreshAll(); requestAnimationFrame(fit);
-  window.addEventListener('resize',()=>{});
+  const fromHash=()=>{ const t=location.hash.slice(1)||'studio'; if(document.getElementById('tab-'+t)&&!$('#tab-'+t).classList.contains('on')) showTab(t); }; window.addEventListener('hashchange',fromHash); fromHash();
+  let rz=0; window.addEventListener('resize',()=>{ clearTimeout(rz); rz=setTimeout(()=>{ $$('h1.ruled').forEach(ruledTitle); if($('#tab-studio').classList.contains('on')&&!zoomed) fit(); if($('#tab-logo').classList.contains('on')&&!lzoomed) lfit(); },120); });
 }
 function starter(){ return defaultState(); }
-function showTab(t){ $$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t)); $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t)); if(t==='studio') requestAnimationFrame(fit); if(t==='logo') requestAnimationFrame(lfit); window.scrollTo(0,0); }
+function showTab(t){ if((location.hash.slice(1)||'studio')!==t) location.hash=t; $$('header nav button').forEach(b=>{ b.classList.toggle('on',b.dataset.tab===t); if(b.dataset.tab===t) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); $$('.tab').forEach(s=>s.classList.toggle('on',s.id==='tab-'+t)); if(t==='studio') requestAnimationFrame(fit); if(t==='logo') requestAnimationFrame(lfit); window.scrollTo(0,0); }
 function reportError(msg){
   let box=document.getElementById('fkErr');
   if(!box){ box=document.createElement('div'); box.id='fkErr';
