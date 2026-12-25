@@ -20,9 +20,18 @@ for name, code in (('opentype', ot), ('clipper', cl)):
 fonts = {os.path.basename(f)[:-5]: base64.b64encode(open(f, 'rb').read()).decode()
          for f in sorted(glob.glob(p('fonts', '*.woff')))}
 
-for marker in ('/*CLIPPER*/', '/*OPENTYPE*/', '/*FONTDATA*/'):
+# interface fonts: "<Family>-<weight>[i].woff2" -> @font-face rules
+def ui_face(f):
+    fam, wt = os.path.basename(f)[:-6].rsplit('-', 1)
+    b64 = base64.b64encode(open(f, 'rb').read()).decode()
+    return (f"@font-face{{font-family:'UI-{fam}';font-weight:{wt.rstrip('i')};font-style:{'italic' if wt.endswith('i') else 'normal'};"
+            f"src:url(data:font/woff2;base64,{b64}) format('woff2');font-display:block}}")
+ui_css = '\n'.join(ui_face(f) for f in sorted(glob.glob(p('fonts', 'ui', '*.woff2'))))
+
+for marker in ('/*UIFONTS*/', '/*CLIPPER*/', '/*OPENTYPE*/', '/*FONTDATA*/'):
     assert html.count(marker) == 1, f'marker {marker} missing in src/index.html'
-html = (html.replace('/*CLIPPER*/', cl, 1)
+html = (html.replace('/*UIFONTS*/', ui_css, 1)
+            .replace('/*CLIPPER*/', cl, 1)
             .replace('/*OPENTYPE*/', ot, 1)
             .replace('/*FONTDATA*/', json.dumps(fonts), 1))
 
